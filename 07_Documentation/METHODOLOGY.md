@@ -105,6 +105,14 @@ Evaluation metrics include:
 - Confusion Matrix
 - Class-wise performance
 
+### 4.1 Cross-validation
+
+Stratified 5-fold (shuffled, seed 42) on the 11,200 training samples only, HOG features, with the already selected settings. Scaling is inside each fold's pipeline. Validation and test files are not read. It was run after model selection and did not choose any setting. Script: `03_Classification/cross_validation.py`.
+
+### 4.2 Probabilities
+
+A separate model, `calibrated_rbf_svm_model.joblib`, applies sigmoid calibration (`CalibratedClassifierCV`, 5 stratified folds, `ensemble=False`) to the same RBF SVM settings on the 13,600 training and validation samples. Its class is the largest of its own probabilities. The original model is unchanged and is still the default. Script: `03_Classification/calibrate_rbf_svm.py`.
+
 ## 5. K-Means Clustering
 
 K-Means was applied independently to the Pixel, HOG, and Shape feature representations.
@@ -161,7 +169,9 @@ The K-Means inference pipeline loads the corresponding scaler and clustering mod
 
 Uploaded images are prepared by `03_Classification/preprocessing.py` (ink mask, crop, centred 28×28 image) before HOG extraction. Training used the 28×28 dataset images, so uploads can differ from the training data.
 
-The classifier returns one decision value per class. These rank the classes; they are not probabilities.
+The SVM classifiers return one decision value per class. These rank the classes; they are not probabilities.
+
+For cluster assignment of an upload, the same preparation is followed by Pixel, HOG or Shape extraction (`shape_features.py`, copied from the preparation notebook and checked against the saved arrays), the saved scaler and the saved K-Means model.
 
 ## 8. Multi-Object Detection
 

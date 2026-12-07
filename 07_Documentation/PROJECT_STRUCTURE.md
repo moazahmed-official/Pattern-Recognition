@@ -33,6 +33,9 @@ Contains classification models and inference files.
 - model_metadata.json: Selected model information.
 - classification_notebook.ipynb: Classification experiments.
 - preprocessing.py: Image preparation and HOG features.
+- shape_features.py: The 12 Shape features.
+- cross_validation.py: 5-fold cross-validation on the training split.
+- calibrate_rbf_svm.py and calibrated_rbf_svm_model.joblib: Separate calibrated model.
 - models_features_report.txt: Saved per-model report.
 
 random_forest_model.joblib is over GitHub's file size limit, so it is not in Git and is absent from a fresh clone.
@@ -63,6 +66,8 @@ KMeans:
 - Feature comparison.
 - PCA visualizations.
 
+Also: cross_validation_results.csv/.json and calibration_results.json.
+
 ### 06_Samples/
 Contains sample test images organized by class.
 
@@ -75,7 +80,7 @@ Contains project documentation files.
 - PROJECT_STRUCTURE.md, METHODOLOGY.md, RESULTS.md
 - GETTING_STARTED.md, REAL_SKETCH_EVALUATION.md, DEMO.md
 - screenshots/
-- report/: Technical report (Word source and PDF).
+- report/: Technical report and three-page report (Word sources and PDFs).
 - SUBMISSION_CHECKLIST.md
 
 ### 08_Detection/

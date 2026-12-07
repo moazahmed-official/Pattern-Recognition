@@ -198,3 +198,88 @@ def clusters(feature, split):
         stamp(path('04_KMeans/final_feature_comparison.csv')),
         stamp(path('04_KMeans/all_kmeans_results.csv')),
     )
+
+
+@st.cache_data(max_entries=64, show_spinner=False)
+def _upload_cluster(data, feature, model_stamp, scaler_stamp, train_stamp):
+    from preprocessing import prepare_image, hog_features
+    from shape_features import extract_shape_features
+    validate_image(data)
+    image = prepare_image(io.BytesIO(data))
+    if image is None:
+        return None
+    row = {'Pixel': lambda: image.reshape(-1), 'HOG': lambda: hog_features(image),
+           'Shape': lambda: extract_shape_features(image)}[feature]()
+    model, scaler, pca, _ = _cluster_base(model_stamp, scaler_stamp, train_stamp)
+    scaled = scaler.transform(np.asarray(row).reshape(1, -1))
+    cluster = int(model.predict(scaled.astype(model.cluster_centers_.dtype))[0])
+    return cluster, pca.transform(scaled)[0]
+
+
+def upload_cluster(data, feature):
+    return _upload_cluster(data, feature,
+        stamp(path(f'04_KMeans/{feature}_kmeans.pkl')),
+        stamp(path(f'04_KMeans/{feature}_scaler.pkl')),
+        stamp(path(f'02_Feature_Extraction/X_train_{feature.lower()}.npy')))
+
+
+@st.cache_resource(max_entries=8, show_spinner=False)
+def _load_model(model_stamp):
+    return joblib.load(model_stamp[0])
+
+
+def predict_classifier(data, classifier):
+    if classifier == 'RBF SVM':
+        return predict(data, 'Single')[0]
+    validate_image(data)
+    features = inference.extract_hog_features(io.BytesIO(data))
+    if features is None:
+        return {'status': 'no_object', 'predicted_class': None, 'top3': []}
+    stem = 'calibrated_rbf_svm' if classifier == 'RBF SVM (calibrated)' else MODELS[classifier]
+    filename = path(f'03_Classification/{stem}_model.joblib')
+    if not filename.exists():
+        raise FileNotFoundError(2, 'Model file missing', str(filename))
+    saved = _load_model(stamp(filename))
+    model, names = saved['model'], saved['class_names']
+    classes = np.asarray(model.classes_)
+    probability = classifier != 'Linear SVM'
+    scores = np.asarray(model.predict_proba(features) if probability else model.decision_function(features))[0]
+    predicted = int(classes[np.argmax(scores)]) if probability else int(model.predict(features)[0])
+    primary = int(np.flatnonzero(classes == predicted)[0])
+    order = [primary] + [i for i in np.argsort(-scores) if i != primary][:2]
+    return {'status': 'ok', 'predicted_class': str(names[predicted]), 'class_index': predicted,
+            'score_type': 'probability' if probability else 'decision_function',
+            'probabilities': scores.tolist() if probability else None,
+            'top3': [{'class_name': str(names[int(classes[i])]), 'class_index': int(classes[i]),
+                      'score': float(scores[i])} for i in order]}
+
+
+@st.cache_data(show_spinner=False)
+def _overview_data(x_stamp, hog_stamp, *label_stamps):
+    x = np.load(x_stamp[0], mmap_mode='r')
+    hog = np.load(hog_stamp[0], mmap_mode='r')
+    labels = [np.load(s[0]) for s in label_stamps]
+    examples = []
+    for label in range(8):
+        indices = np.flatnonzero(labels[0] == label)
+        # HOG distance picks recognisable drawings; raw pixels favour near-empty ones.
+        rows = np.asarray(hog[indices])
+        nearest = indices[np.argsort(np.sum((rows - rows.mean(axis=0)) ** 2, axis=1), kind='stable')[:4]]
+        examples.append(np.asarray(x[nearest]).reshape(4, 28, 28))
+    return [np.bincount(y, minlength=8) for y in labels], examples
+
+
+def overview_data():
+    return _overview_data(stamp(path('01_Data_Preparation/splits/X_train.npy')),
+        stamp(path('02_Feature_Extraction/X_train_hog.npy')),
+        *(stamp(path(f'01_Data_Preparation/splits/y_{s}.npy')) for s in ('train', 'val', 'test')))
+
+
+@st.cache_data(show_spinner=False)
+def read_json(file_stamp):
+    return json.loads(Path(file_stamp[0]).read_text())
+
+
+@st.cache_data(show_spinner=False)
+def read_csv(file_stamp):
+    return pd.read_csv(file_stamp[0])

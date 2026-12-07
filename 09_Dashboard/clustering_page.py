@@ -1,4 +1,5 @@
 import altair as alt
+import pandas as pd
 import streamlit as st
 
 import data_access as data
@@ -23,6 +24,7 @@ def render():
         feature = st.selectbox('Features', ['Pixel', 'HOG', 'Shape'])
     with right:
         split = st.selectbox('Plot split', ['test', 'validation'])
+    uploaded = st.file_uploader('Upload a sketch to locate it', type=['png', 'jpg', 'jpeg', 'bmp', 'webp'])
     try:
         with st.spinner('Preparing the cluster view…'):
             result = data.clusters(feature, 'val' if split == 'validation' else split)
@@ -57,6 +59,21 @@ def render():
                             legend=alt.Legend(title='Cluster', labelExpr="'Cluster ' + datum.label")),
             tooltip=['Cluster:O', 'PC1:Q', 'PC2:Q'],
         ).interactive()
+        if uploaded is not None:
+            # A bad upload must not take the saved-split plot away.
+            try:
+                assignment = data.upload_cluster(uploaded.getvalue(), feature)
+                if assignment is None:
+                    st.info('No object detected. Try an image with visible sketch marks.')
+                else:
+                    cluster, point = assignment
+                    stat_card(f'Uploaded sketch · {feature} features', f'Cluster {cluster}',
+                              'Marked by the large black cross below. Cluster IDs are not classes.')
+                    marker = alt.Chart(pd.DataFrame({'PC1': [float(point[0])], 'PC2': [float(point[1])]})).mark_point(
+                        shape='cross', size=500, strokeWidth=4, color='black', opacity=1).encode(x='PC1:Q', y='PC2:Q')
+                    chart = chart + marker
+            except Exception as exc:
+                error(exc)
         st.altair_chart(chart, width='stretch')
     except Exception as exc:
         error(exc)

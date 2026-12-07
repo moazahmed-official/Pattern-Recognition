@@ -66,6 +66,21 @@ The House and Tree classes achieved the strongest F1-scores.
 
 Dog was the most challenging class, with an F1-score of 0.70. This indicates that distinguishing visually similar dog drawings remains an area for improvement.
 
+### 1.4 Cross-validation (training split only)
+
+Stratified 5-fold, mean ± population standard deviation. These are temporary fold models, not the saved models' test performance.
+
+| Model | Accuracy | Macro F1 |
+|---|---:|---:|
+| KNN | 0.8111 ± 0.0044 | 0.8105 ± 0.0043 |
+| Linear SVM | 0.8294 ± 0.0068 | 0.8269 ± 0.0067 |
+| Random Forest | 0.8205 ± 0.0110 | 0.8178 ± 0.0110 |
+| RBF SVM | 0.8671 ± 0.0051 | 0.8673 ± 0.0048 |
+
+### 1.5 Calibrated RBF SVM (test split, reused earlier)
+
+Accuracy 0.8712 (original 0.8700), macro F1 0.8713, log loss 0.6466, multiclass Brier 0.2473, top-label ECE 0.0816, same class as the original on 98.67% of images. Calibration is imperfect: the model is under-confident between 0.7 and 0.8 and over-confident above 0.9. KNN and Random Forest probabilities were not assessed for calibration.
+
 ## 2. K-Means Clustering Results
 
 K-Means was evaluated using Pixel, HOG, and Shape features.
@@ -120,6 +135,6 @@ Not evaluated yet: no independently drawn pages have been supplied. See [REAL_SK
 
 ## 6. Implementation Status
 
-Implemented: dataset preparation, feature extraction, classification, K-Means clustering, saved-model inference, multi-object detection with bounding boxes, and the Streamlit dashboard.
+Implemented: dataset preparation, feature extraction, classification, K-Means clustering, saved-model inference, multi-object detection with bounding boxes, cross-validation, probability calibration, live cluster assignment and the Streamlit dashboard.
 
-Not done: validation on real photos or scans, an "unknown" class, calibrated probabilities, deployment and authentication.
+Not done: validation on real photos or scans, an "unknown" class, deployment and authentication.

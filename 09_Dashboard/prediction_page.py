@@ -12,7 +12,9 @@ from ui import error, hero, stat_card
 def render():
     hero('Image prediction', 'Upload a sketch to classify one drawing or detect several drawings on a page.')
     mode = st.radio('Prediction mode', ['Single', 'Multi-object'], horizontal=True)
+    classifier = st.selectbox('Classifier', ['RBF SVM', 'RBF SVM (calibrated)', 'KNN', 'Linear SVM', 'Random Forest']) if mode == 'Single' else 'RBF SVM'
     if mode == 'Multi-object':
+        st.caption('Multi-object uses RBF SVM.')
         st.info('Overlapping or touching sketches may be detected or counted incorrectly. '
                 'Sketches with large separate parts may split. Leave visible space between '
                 'sketches. Any mark gets one of the eight classes; there is no unknown class.')
@@ -23,14 +25,14 @@ def render():
     try:
         content = uploaded.getvalue()
         with st.spinner('Analyzing your image…'):
-            key = (uploaded.file_id, mode)
+            key = (uploaded.file_id, mode, classifier)
             cached = st.session_state.get('latest_prediction')
             if cached and cached[0] == key:
                 result, annotated = cached[1:]
             else:
-                result, annotated = data.predict(content, mode)
+                result, annotated = (data.predict_classifier(content, classifier), None) if mode == 'Single' else data.predict(content, mode)
                 st.session_state['latest_prediction'] = (key, result, annotated)
-        history.add(st.session_state, uploaded.name, mode, result, key=key)
+        history.add(st.session_state, uploaded.name, mode, result, key=key, classifier=classifier)
         # Detected pages need more room so their boxes and labels stay readable.
         image_column, result_column = st.columns([3, 2] if annotated else [1, 1])
         with image_column:
@@ -46,9 +48,27 @@ def render():
                 return
             if mode == 'Single':
                 stat_card('Predicted class', result['predicted_class'])
-                st.write('Top three results, in the model’s returned order. These are raw SVM decision scores, not calibrated probabilities.')
                 table = pd.DataFrame(result['top3'])[['class_name', 'score']]
-                st.dataframe(table.rename(columns={'class_name': 'Class', 'score': 'Decision score'}), hide_index=True)
+                if result['score_type'] == 'probability':
+                    st.write(f"Predicted probability: {result['top3'][0]['score']:.1%}")
+                    if classifier == 'RBF SVM (calibrated)':
+                        st.caption('Sigmoid calibration uses a separate model whose class may differ from the original RBF SVM. The test split was reused.')
+                        try:
+                            metrics = data.read_json(data.stamp(data.path('05_Reports_and_Results/calibration_results.json')))
+                            st.caption(f"Test log loss {metrics['log_loss']:.4f}; Brier {metrics['multiclass_brier_score']:.4f}; ECE {metrics['top_label_ece']:.4f}.")
+                        except (OSError, ValueError, KeyError):
+                            st.info('Calibration results file is unavailable.')
+                    else:
+                        st.caption('Model-estimated probabilities, not guaranteed calibrated confidence.' + (' KNN probabilities are neighbour vote shares.' if classifier == 'KNN' else ''))
+                    table['score'] = table['score'].map(lambda value: f'{value:.1%}')
+                    label = 'Probability'
+                else:
+                    st.write('Decision scores, not probabilities. The calibrated option gives probabilities.')
+                    label = 'Decision score'
+                st.dataframe(table.rename(columns={'class_name': 'Class', 'score': label}), hide_index=True)
+                assignments = [(feature, data.upload_cluster(content, feature)[0]) for feature in ('Pixel', 'HOG', 'Shape')]
+                st.caption('K-Means cluster IDs are not classes.')
+                st.dataframe(pd.DataFrame(assignments, columns=['Features', 'Cluster']), hide_index=True)
             else:
                 stat_card('Objects detected', result['count'])
                 st.write('Counts by class')
@@ -64,7 +84,7 @@ def render():
                              'x2': x2, 'y2': y2, 'Top score': obj['top3'][0]['score']})
             st.dataframe(pd.DataFrame(rows), hide_index=True)
     except Exception as exc:
-        history.add(st.session_state, uploaded.name, mode, status='error', key=(uploaded.file_id, mode))
+        history.add(st.session_state, uploaded.name, mode, status='error', key=(uploaded.file_id, mode, classifier), classifier=classifier)
         error(exc)
 
 

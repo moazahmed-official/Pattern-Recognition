@@ -2,10 +2,10 @@
 from datetime import datetime, timezone
 import pandas as pd
 
-COLUMNS = ['Timestamp (UTC)', 'Filename', 'Mode', 'Prediction', 'Total objects', 'Status']
+COLUMNS = ['Timestamp (UTC)', 'Filename', 'Mode', 'Classifier', 'Prediction', 'Total objects', 'Status']
 
 
-def add(state, filename, mode, result=None, status=None, key=None):
+def add(state, filename, mode, result=None, status=None, key=None, classifier='RBF SVM'):
     seen = state.setdefault('history_seen', [])
     if key is not None and key in seen:
         return
@@ -16,7 +16,7 @@ def add(state, filename, mode, result=None, status=None, key=None):
     summary = result.get('predicted_class') or ', '.join(
         f'{name} x{count}' for name, count in result.get('counts_per_class', {}).items() if count)
     entries = state.setdefault('history_entries', [])
-    entries.append(dict(zip(COLUMNS, [datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S'), filename, mode,
+    entries.append(dict(zip(COLUMNS, [datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S'), filename, mode, classifier,
                                        summary, result.get('count'), status or result.get('status', 'error')])))
     del entries[:-200]
 

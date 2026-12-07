@@ -87,6 +87,50 @@ def render():
     except Exception as exc:
         error(exc)
 
+    st.subheader('Cross-validation')
+    st.caption("Stratified 5-fold on the 11,200 training rows only, using HOG and already selected hyperparameters. Temporary models were used; these are not the saved models' test performance. Saved models were fitted on 13,600 rows and scored on 2,400 test rows above. Standard deviation is population std (ddof=0).")
+    try:
+        cv = data.read_json(data.stamp(data.path('05_Reports_and_Results/cross_validation_results.json')))
+        st.dataframe(pd.DataFrame([{'Model': name, 'Accuracy (mean ± std)': f"{item['accuracy_mean']:.4f} ± {item['accuracy_std']:.4f}", 'Macro F1 (mean ± std)': f"{item['macro_f1_mean']:.4f} ± {item['macro_f1_std']:.4f}"} for name, item in cv['results'].items()]), hide_index=True)
+        with st.expander('Per-fold values'):
+            st.dataframe(pd.DataFrame([{'Model': name, 'Fold': i, **fold} for name, item in cv['results'].items() for i, fold in enumerate(item['folds'], 1)]), hide_index=True)
+    except (OSError, ValueError, KeyError):
+        st.info('Cross-validation results file is unavailable.')
+    st.subheader('Selected hyperparameters')
+    try:
+        cv = data.read_json(data.stamp(data.path('05_Reports_and_Results/cross_validation_results.json')))
+        keys = {'KNN': ['n_neighbors', 'weights'], 'Linear SVM': ['C'], 'Random Forest': ['n_estimators', 'min_samples_leaf'], 'RBF SVM': ['C', 'gamma', 'kernel']}
+        rows = []
+        for name, params in keys.items():
+            values = cv['hyperparameters'][name]
+            rows.append({'Model': name, 'Parameters': ', '.join(f"{key}={values.get('classifier__' + key, values.get(key))}" for key in params)})
+        calibrated = data.path('03_Classification/calibrated_rbf_svm_model.joblib')
+        if calibrated.exists():
+            params = data._load_model(data.stamp(calibrated))['best_parameters']
+            detail = ', '.join(f'{key}={value}' for key, value in params.items()) + '; sigmoid calibration'
+        else:
+            detail = 'Model file unavailable; sigmoid calibration'
+        rows.append({'Model': 'RBF SVM (calibrated)', 'Parameters': detail})
+        st.dataframe(pd.DataFrame(rows), hide_index=True)
+    except (OSError, ValueError, KeyError):
+        st.info('Selected hyperparameters are unavailable.')
+    st.subheader('Explore recorded validation results')
+    st.caption('These configurations were recorded earlier on the 2,400-row validation split. Nothing is trained here; only the saved HOG models are usable for prediction.')
+    try:
+        recorded = data.read_csv(data.stamp(data.path('03_Classification/all_classification_results.csv')))
+        algorithm = st.selectbox('Algorithm', ['All'] + sorted(recorded['Algorithm'].unique().tolist()))
+        feature = st.selectbox('Recorded feature', ['All'] + sorted(recorded['Feature'].unique().tolist()))
+        if algorithm != 'All': recorded = recorded[recorded['Algorithm'] == algorithm]
+        if feature != 'All': recorded = recorded[recorded['Feature'] == feature]
+        st.dataframe(recorded, hide_index=True)
+        if not recorded.empty:
+            st.write('Best row by validation accuracy')
+            st.dataframe(recorded.loc[[recorded['Accuracy'].idxmax()]], hide_index=True)
+        else:
+            st.info('No recorded configurations match these filters.')
+    except (OSError, ValueError, KeyError):
+        st.info('Recorded validation results file is unavailable.')
+
 
 if __name__ == '__main__':
     render()

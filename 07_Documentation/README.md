@@ -127,6 +127,8 @@ Completed:
 
 Also implemented:
 - Multi-object detection and bounding-box annotations.
+- Stratified 5-fold cross-validation on the training split.
+- A separate calibrated RBF SVM and live K-Means assignment of uploads.
 - Interactive dashboard with prediction, feature visualization, batch processing, session history, comparison and clustering.
 
 ## Important Notes
@@ -137,7 +139,7 @@ The validation accuracy (87.875%) comes from a model fitted on 11,200 images; th
 
 The original handoff also reported 84% on a separate 100-image inference test. No script or image list in this repository reproduces that figure.
 
-Classifier scores are raw SVM decision values. They are not probabilities or calibrated confidence.
+SVM scores are raw decision values, not probabilities. KNN and Random Forest give uncalibrated model-estimated probabilities; a separate calibrated RBF SVM gives calibrated estimates. See [results](RESULTS.md).
 
 K-Means is evaluated using clustering metrics rather than accuracy.
 

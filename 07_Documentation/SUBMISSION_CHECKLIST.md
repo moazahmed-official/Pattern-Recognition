@@ -1,17 +1,27 @@
 # Submission checklist
 
+## Course requirements (implemented, see the reports)
+- [x] Classification with KNN and SVM (plus Random Forest).
+- [x] K-Means clustering.
+- [x] Stratified 5-fold cross-validation with Accuracy, Precision, Recall, F1 and Confusion Matrix reported.
+- [x] Live prediction: class with probability (choose KNN, Random Forest or calibrated RBF SVM) and K-Means cluster.
+- [x] Data Overview with class distribution and examples.
+- [x] Model selection, read-only parameter exploration and evaluation.
+- [ ] Confirm against the handout that read-only parameter exploration is enough.
+
 ## Fill in before submitting
-- [ ] Team members, supervisor, course and date on the report title page (`report/Technical_Report.docx`), then export the PDF again.
+- [ ] Names, supervisor, course and date in both reports (`report/*.docx`), then export the PDFs again.
+- [ ] Team contribution table in the three-page report: real contributions only.
 - [ ] Team section in `README.md` of this folder.
 - [ ] Any report template, page limit or citation style your course requires.
-- [ ] Read the report and confirm that everyone can explain it.
+- [ ] Read the reports and confirm that everyone can explain them.
 
 ## Model and data files
 - [ ] **Random Forest model**: `03_Classification/random_forest_model.joblib` (about 224 MB) is not in Git. Without it all seven pages open, but Model Comparison shows only its saved report values. Deliver it separately (compressed it is about 33 MB) or include it in the submission archive.
 - [x] All other models, scalers, features and labels the dashboard needs are tracked in Git.
 
 ## Repository
-- [ ] Commit the current changes; a clone made before that lacks them.
+- [ ] Commit the Phase F changes (they include the new calibrated model); a clone made before that lacks them.
 - [ ] Push only after reviewing, then clone into a new folder and run the commands below.
 - [x] `.gitignore` excludes virtual environments, caches, secrets, logs and local sketch, result and demo folders.
 

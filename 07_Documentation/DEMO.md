@@ -17,10 +17,10 @@ These pages are **synthetic** (composed from dataset drawings); say so. Open eac
 | 0:00 | Overview | Show the classes and split cards. | Eight Quick, Draw! classes; classical pattern recognition, no deep learning. |
 | 0:45 | Overview, then Feature Visualization | Upload `06_Samples/house/house_1.png`. | 16,000 images, 11,200/2,400/2,400. HOG: 324 values. Samples are already 28×28, so no crop step. |
 | 1:45 | Feature Visualization | Switch to Multi-object, upload `demo_pages/clean/scene_0005.png`, pick an object. | Now the mask, crop, 28×28 input and HOG steps are all visible. |
-| 2:30 | Model Comparison | Show table, chart and the RBF SVM confusion matrix. | RBF SVM is best (accuracy 87.0%, macro F1 0.871). Cat and dog are confused most. Final models fitted on 13,600; test split reused. |
-| 3:45 | Image Prediction | Single: `06_Samples/house/house_1.png` → house. Then `06_Samples/cat/cat_5.png` → **dog**, a real error. | Top 3 are decision scores, not probabilities. |
+| 2:30 | Model Comparison | Show table, chart and the RBF SVM confusion matrix. | RBF SVM is best (accuracy 87.0%, macro F1 0.871). Scroll to cross-validation: 86.7% ± 0.5% on training data. Cat and dog are confused most. Final models fitted on 13,600; test split reused. |
+| 3:45 | Image Prediction | Single: `06_Samples/house/house_1.png` → house. Then `06_Samples/cat/cat_5.png` → **dog**, a real error. | Default shows decision scores, not probabilities. Switch Classifier to "RBF SVM (calibrated)" for probabilities (cat_5: dog 71.8%), and point at the cluster table. |
 | 4:45 | Image Prediction | Multi-object: `demo_pages/clean/scene_0005.png` → 4 objects (2 car, 2 fish). Then `demo_pages/overlap/scene_0002.png` → 1 box for 2 drawings. | Boxes come from grouping ink, so overlapping drawings merge. |
-| 5:45 | K-Means Clustering | Show HOG, then Shape; switch the validation metric. | Clusters are not classes. HOG has the highest ARI; Shape the best silhouette. PCA is only a 2-D view. |
+| 5:45 | K-Means Clustering | Upload `house_1.png`, switch between HOG and Shape, show the cross on the PCA plot. | Clusters are not classes; the cross can sit among other colours because PCA shows only two dimensions. HOG has the highest ARI; Shape the best silhouette. PCA is only a 2-D view. |
 | 6:45 | Batch Prediction, then Prediction History | Upload `house_1.png`, `cat_5.png` and `dog_1.png`; run, download CSV; search `cat` in history. | One bad file does not stop a batch. History lasts only for the session. |
 | 7:30 | — | Summarise results and limits. | See below. |
 
@@ -28,7 +28,7 @@ These pages are **synthetic** (composed from dataset drawings); say so. Open eac
 
 - 87% test accuracy on dataset-style drawings; dog is the weakest class (F1 0.70).
 - Synthetic detection: exact object count 91.8% clean, 28.5% overlapping.
-- Not validated on real photos or scans; no "unknown" class; scores are not probabilities; test split reused.
+- Not validated on real photos or scans; no "unknown" class; SVM scores are not probabilities and calibrated ones are estimates; test split reused.
 
 ## Likely questions
 
