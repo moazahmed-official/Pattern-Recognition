@@ -13,7 +13,7 @@ def render():
     if frame.empty:
         st.info('No history entries match these filters.')
     else:
-        st.dataframe(frame, hide_index=True)
+        st.dataframe(frame, hide_index=True, placeholder='—')
         st.caption('The CSV contains the filtered view.')
         st.download_button('Download filtered history CSV', history.csv_bytes(frame), 'history.csv', 'text/csv')
     if st.checkbox('Confirm clearing history'):

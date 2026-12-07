@@ -37,6 +37,8 @@ The dataset was divided using stratified splitting to preserve class distributio
 
 Each split contains samples from all eight classes.
 
+Candidate configurations were fitted on the 11,200 training samples and compared on validation. The four saved classifiers were then refitted on training + validation (13,600 samples) and evaluated on test. K-Means, its scalers and the dashboard's PCA use the 11,200 training samples only.
+
 ## 3. Feature Extraction
 
 Three feature representations were prepared.
@@ -147,7 +149,7 @@ The dataset was split before the model evaluation process.
 
 For K-Means feature scaling, StandardScaler was fitted only on the training data. Validation and test data were transformed using the fitted scaler.
 
-The test set was kept separate from the training and validation stages and used for final evaluation.
+No test samples were used to fit any model. However, the test split was looked at repeatedly during later development (model comparison, inference checks and detection benchmarks), so test results are indicative rather than a single untouched final evaluation.
 
 ## 7. Implementation Notes
 
@@ -157,4 +159,12 @@ The classification inference pipeline extracts HOG features from an input image 
 
 The K-Means inference pipeline loads the corresponding scaler and clustering model, transforms the input features, and predicts cluster assignments.
 
-Image preprocessing details should follow the exact implementation used in the training notebooks.
+Uploaded images are prepared by `03_Classification/preprocessing.py` (ink mask, crop, centred 28×28 image) before HOG extraction. Training used the 28×28 dataset images, so uploads can differ from the training data.
+
+The classifier returns one decision value per class. These rank the classes; they are not probabilities.
+
+## 8. Multi-Object Detection
+
+Detection is classical image processing, not a trained detector: foreground ink is extracted, page-edge lines are removed, nearby connected strokes are grouped, a group is split again when it holds comparably sized separate clusters, and each group is classified by the same HOG + RBF SVM model.
+
+It is benchmarked on synthetic scenes composed from dataset drawings (400 scenes per set, seed 42). Hand-drawn pages are evaluated separately; see [REAL_SKETCH_EVALUATION.md](REAL_SKETCH_EVALUATION.md).

@@ -28,6 +28,8 @@ The best-performing configuration was:
 | Validation Accuracy | 87.875% |
 | Test Accuracy | 87.00% |
 
+The validation figure comes from the configuration fitted on 11,200 images; the test figure from the model refitted on 13,600. The test split was reused during development.
+
 ### 1.2 Test Set Metrics
 
 | Metric | Score |
@@ -37,6 +39,15 @@ The best-performing configuration was:
 | Weighted Recall | 87.00% |
 | Weighted F1-score | 87.11% |
 | Macro F1-score | 87.11% |
+
+All four saved classifiers on the test split (HOG features, macro-averaged precision, recall and F1):
+
+| Model | Accuracy | Precision | Recall | F1 |
+|---|---:|---:|---:|---:|
+| KNN | 0.8146 | 0.8248 | 0.8146 | 0.8145 |
+| Linear SVM | 0.8492 | 0.8469 | 0.8492 | 0.8471 |
+| Random Forest | 0.8237 | 0.8216 | 0.8237 | 0.8217 |
+| RBF SVM | 0.8700 | 0.8727 | 0.8700 | 0.8711 |
 
 ### 1.3 Class-wise F1-score
 
@@ -89,20 +100,26 @@ The best clustering representation depends on the evaluation metric:
 - Shape performed best in internal cluster separation.
 - HOG performed best in agreement with the reference labels according to ARI.
 
-## 4. Current Implementation Status
+## 4. Multi-Object Detection (synthetic benchmark)
 
-Implemented:
-- Dataset preparation
-- Feature extraction
-- Classification experiments
-- Classification evaluation
-- K-Means clustering
-- Clustering evaluation
-- Model saving and inference scripts
-- Documentation of the implemented components
+400 generated scenes per set from test-split drawings, seed 42, boxes matched at IoU 0.5. These are not hand-drawn pages.
 
-Not yet implemented in this handoff:
-- Multi-object detection and bounding-box prediction
-- Interactive dashboard
+| Set | Box precision | Box recall | Class-aware F1 | Exact object count | Exact per-class counts |
+|---|---:|---:|---:|---:|---:|
+| Clean (well separated) | 96.2% | 98.8% | 84.6% | 91.8% | 55.5% |
+| Close (small gaps) | 95.8% | 97.9% | 83.9% | 87.5% | 50.0% |
+| Overlap | 86.5% | 71.4% | 61.9% | 28.5% | 15.0% |
 
-These components are planned as subsequent development stages.
+Even on clean scenes, only about half of the pages have every class count right, mainly because of classification errors.
+
+Reproduce with `python 08_Detection/evaluate.py --source test --set clean --output /tmp/clean` (also `close`, `overlap`).
+
+## 5. Hand-Drawn Pages
+
+Not evaluated yet: no independently drawn pages have been supplied. See [REAL_SKETCH_EVALUATION.md](REAL_SKETCH_EVALUATION.md).
+
+## 6. Implementation Status
+
+Implemented: dataset preparation, feature extraction, classification, K-Means clustering, saved-model inference, multi-object detection with bounding boxes, and the Streamlit dashboard.
+
+Not done: validation on real photos or scans, an "unknown" class, calibrated probabilities, deployment and authentication.

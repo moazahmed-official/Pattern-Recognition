@@ -61,7 +61,9 @@ def render():
     chart_data = frame.melt(id_vars='Model', value_vars=METRICS,
                             var_name='Metric', value_name='Score')
     chart = alt.Chart(chart_data).mark_bar().encode(
-        x=alt.X('Model:N', title=None, axis=alt.Axis(labelAngle=0)),
+        x=alt.X('Model:N', title=None,
+                # One word per line keeps every model name visible on narrow screens.
+                axis=alt.Axis(labelAngle=0, labelOverlap=False, labelExpr="split(datum.label, ' ')")),
         xOffset=alt.XOffset('Metric:N', sort=METRICS),
         y=alt.Y('Score:Q', scale=alt.Scale(domain=[0, 1])),
         color=alt.Color('Metric:N', sort=METRICS,

@@ -2,7 +2,7 @@
 
 ## Main Directory
 
-Smart_Sketch_Dashboard_Handoff/
+Project root:
 
 ### 01_Data_Preparation/
 Contains the original dataset, processed images, labels,
@@ -32,6 +32,10 @@ Contains classification models and inference files.
 - inference.py: Predicts the class of a new sketch.
 - model_metadata.json: Selected model information.
 - classification_notebook.ipynb: Classification experiments.
+- preprocessing.py: Image preparation and HOG features.
+- models_features_report.txt: Saved per-model report.
+
+random_forest_model.joblib is over GitHub's file size limit, so it is not in Git and is absent from a fresh clone.
 
 ### 04_KMeans/
 Contains clustering models, scalers, and inference scripts.
@@ -62,14 +66,32 @@ KMeans:
 ### 06_Samples/
 Contains sample test images organized by class.
 
-There are 5 sample images for each of the 8 classes.
+There are 5 sample images (28×28) for each of the 8 classes.
 
 ### 07_Documentation/
 Contains project documentation files.
 
 - README.md
-- PROJECT_STRUCTURE.md
-- Additional technical documentation.
+- PROJECT_STRUCTURE.md, METHODOLOGY.md, RESULTS.md
+- GETTING_STARTED.md, REAL_SKETCH_EVALUATION.md, DEMO.md
+- screenshots/
+- report/: Technical report (Word source and PDF).
+- SUBMISSION_CHECKLIST.md
+
+### 08_Detection/
+- detector.py, detect.py: Multi-object detection.
+- scenes.py, evaluate.py: Synthetic benchmark.
+- evaluate_real.py: Evaluation of supplied hand-drawn pages.
+- results/: Saved examples and metrics (see its README).
+
+### 09_Dashboard/
+Streamlit application; start it with app.py.
+
+### tests/
+Automated tests and the inference robustness check.
+
+### Root
+README.md, requirements.txt, .python-version and the Colab notebooks used for preparation, classification and clustering. The notebooks use Google Drive paths and are not needed to run the dashboard.
 
 ## Important
 

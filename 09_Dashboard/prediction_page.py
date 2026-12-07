@@ -31,12 +31,15 @@ def render():
                 result, annotated = data.predict(content, mode)
                 st.session_state['latest_prediction'] = (key, result, annotated)
         history.add(st.session_state, uploaded.name, mode, result, key=key)
-        image_column, result_column = st.columns([1, 1])
+        # Detected pages need more room so their boxes and labels stay readable.
+        image_column, result_column = st.columns([3, 2] if annotated else [1, 1])
         with image_column:
             with Image.open(io.BytesIO(annotated if annotated else content)) as image:
                 preview = ImageOps.exif_transpose(image).copy()
                 preview.thumbnail((700, 650))
-            st.image(preview, caption='Detected sketches' if annotated else 'Uploaded sketch')
+            with st.container(border=True):
+                st.image(preview, caption='Detected sketches' if annotated else 'Uploaded sketch',
+                         width='stretch' if annotated else 'content')
         with result_column:
             if result['status'] == 'no_object':
                 st.info('No object detected. Try an image with visible sketch marks.')
@@ -51,13 +54,15 @@ def render():
                 st.write('Counts by class')
                 counts = sorted(result['counts_per_class'].items(), key=lambda item: (-item[1], item[0]))
                 st.bar_chart(pd.DataFrame(counts, columns=['Class', 'Count']).set_index('Class'))
-                st.caption('Boxes use image coordinates. Scores are raw SVM decision scores.')
-                rows = []
-                for index, obj in enumerate(result['objects'], 1):
-                    x1, y1, x2, y2 = obj['box']
-                    rows.append({'#': index, 'Class': obj['class_name'], 'x1': x1, 'y1': y1,
-                                 'x2': x2, 'y2': y2, 'Top score': obj['top3'][0]['score']})
-                st.dataframe(pd.DataFrame(rows), hide_index=True)
+        # The object table sits below both columns so no column is cut off.
+        if mode == 'Multi-object' and result['status'] != 'no_object':
+            st.caption('Boxes use image coordinates. Scores are raw SVM decision scores.')
+            rows = []
+            for index, obj in enumerate(result['objects'], 1):
+                x1, y1, x2, y2 = obj['box']
+                rows.append({'#': index, 'Class': obj['class_name'], 'x1': x1, 'y1': y1,
+                             'x2': x2, 'y2': y2, 'Top score': obj['top3'][0]['score']})
+            st.dataframe(pd.DataFrame(rows), hide_index=True)
     except Exception as exc:
         history.add(st.session_state, uploaded.name, mode, status='error', key=(uploaded.file_id, mode))
         error(exc)

@@ -34,6 +34,10 @@ Image Size: 28x28 Grayscale
 
 Stratified splitting was used.
 
+Two training sizes appear in this project:
+- **11,200 images** (the training split): used to fit candidate configurations, which were compared on the 2,400 validation images, and to fit K-Means, its scalers and the PCA view.
+- **13,600 images** (training + validation): the four saved classifiers, including the selected one, were refitted on these after the configuration was chosen.
+
 ## Feature Extraction
 
 Three feature types were extracted:
@@ -81,7 +85,10 @@ ARI is a clustering evaluation metric, not classification accuracy.
 - Matplotlib
 - Pillow
 - Joblib
-- Google Colab
+- SciPy
+- OpenCV (detection)
+- Streamlit and Altair (dashboard)
+- Google Colab (training notebooks)
 
 ## Project Structure
 
@@ -92,6 +99,21 @@ ARI is a clustering evaluation metric, not classification accuracy.
 - 05_Reports_and_Results
 - 06_Samples
 - 07_Documentation
+- 08_Detection
+- 09_Dashboard
+- tests
+
+## More documentation
+
+- [Getting started and troubleshooting](GETTING_STARTED.md)
+- [Methodology](METHODOLOGY.md) and [results](RESULTS.md)
+- [Evaluating your own sketch pages](REAL_SKETCH_EVALUATION.md)
+- [Demonstration plan](DEMO.md)
+
+- [Technical report](report/Technical_Report.pdf) ([editable source](report/Technical_Report.docx))
+- [Submission checklist](SUBMISSION_CHECKLIST.md)
+
+The older summary PDF in `04_KMeans` predates detection and the dashboard and is superseded by the technical report.
 
 ## Implementation Status
 
@@ -111,7 +133,11 @@ Also implemented:
 
 The saved best classifier achieves 87% accuracy when evaluated on the test split. Final classifiers were fitted on the combined 13,600 training and validation examples.
 
-A separate inference test on 100 images achieved 84% accuracy.
+The validation accuracy (87.875%) comes from a model fitted on 11,200 images; the test accuracy (87%) from the refitted 13,600-image model. They are not a before/after comparison. The test split was reused during development, so treat test figures as indicative.
+
+The original handoff also reported 84% on a separate 100-image inference test. No script or image list in this repository reproduces that figure.
+
+Classifier scores are raw SVM decision values. They are not probabilities or calibrated confidence.
 
 K-Means is evaluated using clustering metrics rather than accuracy.
 

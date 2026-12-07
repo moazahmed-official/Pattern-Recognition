@@ -28,11 +28,11 @@ def render():
     saved = st.session_state.get('batch_result')
     if saved and saved[0] == signature:
         _, images, objects = saved
-        st.dataframe(images, hide_index=True)
+        st.dataframe(images, hide_index=True, placeholder='—')
         st.download_button('Download image results CSV', history.csv_bytes(images), 'batch_images.csv', 'text/csv')
         if mode == 'Multi-object':
             st.subheader('Detected objects')
-            st.dataframe(objects, hide_index=True)
+            st.dataframe(objects, hide_index=True, placeholder='—')
             st.download_button('Download object results CSV', history.csv_bytes(objects), 'batch_objects.csv', 'text/csv')
     elif not files:
         st.info('Choose images, then select Run batch.')
