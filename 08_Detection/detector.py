@@ -11,6 +11,87 @@ from preprocessing import foreground, prepare_image, hog_features
 from inference import classify_features, load_model
 
 
+# A box-based group is split again when its strokes show two or more comparably
+# large, separate sketches. Pixel values apply to pages up to 1200 px on the
+# longer side and grow with larger pages. Chosen on development scenes only.
+SPLIT_GAP = 16        # ink closer than this is never separated
+SPLIT_MIN_SIZE = 60   # shortest longer side of a cluster that may stand alone
+SPLIT_RATIO = .65     # and its size relative to the largest cluster
+NESTED_RATIO = .6     # an enclosed part is at most this fraction of its sketch
+INSIDE_HULL = .3      # share of its ink inside the sketch's convex hull
+MAX_PARTS = 300       # very noisy groups are left as they are
+
+
+def size(c):
+    return max(c[2]-c[0], c[3]-c[1])
+
+
+def box_gap(a, b):
+    dx = max(0, a[0]-b[2], b[0]-a[2]); dy = max(0, a[1]-b[3], b[1]-a[3])
+    return (dx*dx + dy*dy) ** .5
+
+
+def join(a, b):
+    a[:4] = [min(a[0], b[0]), min(a[1], b[1]), max(a[2], b[2]), max(a[3], b[3])]
+    a[4] += b[4]; a[5].extend(b[5])
+
+
+def merge_enclosed(labels, parts):
+    """Join smaller parts lying in a larger part's convex hull (eyes, windows)."""
+    def pixels(c):
+        return np.isin(labels[c[1]:c[3], c[0]:c[2]], c[5])
+    changed = True
+    while changed:
+        changed = False
+        for i, a in enumerate(parts):
+            hull = None
+            for j in range(len(parts)-1, i, -1):
+                b = parts[j]
+                if size(b) > NESTED_RATIO * size(a) or box_gap(a, b) > 0:
+                    continue
+                if hull is None:
+                    y, x = np.nonzero(pixels(a))
+                    hull = np.zeros(labels.shape, np.uint8)
+                    cv2.fillConvexPoly(hull, cv2.convexHull(np.c_[x+a[0], y+a[1]].astype(np.int32)), 1)
+                if hull[b[1]:b[3], b[0]:b[2]][pixels(b)].mean() >= INSIDE_HULL:
+                    join(a, b); del parts[j]; changed = True
+
+
+def split_group(labels, group, scale):
+    """Split one group by actual stroke geometry; return it unchanged if unsure."""
+    left, top, right, bottom = group[:4]
+    mask = np.isin(labels[top:bottom, left:right], group[5]).astype(np.uint8)
+    n, local, stats, _ = cv2.connectedComponentsWithStats(mask, 8)
+    if n - 1 > MAX_PARTS:
+        return [group]
+    # Dilating the ink links strokes only where real pixels are near each other.
+    reach = round(SPLIT_GAP * scale) + 1
+    kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (reach, reach))
+    blobs = cv2.connectedComponents(cv2.dilate(np.pad(mask, reach), kernel), 8)[1][reach:-reach, reach:-reach]
+    blob_of = np.zeros(n, np.int32)
+    blob_of[local[mask > 0]] = blobs[mask > 0]
+    # Map each local component back to its page-wide label.
+    page_id = np.zeros(n, np.int32)
+    page_id[local[mask > 0]] = labels[top:bottom, left:right][mask > 0]
+    clusters = {}
+    for i in range(1, n):
+        x, y, w, h, area = (int(v) for v in stats[i])
+        part = [x, y, x+w, y+h, area, [i]]
+        key = int(blob_of[i])
+        if key in clusters: join(clusters[key], part)
+        else: clusters[key] = part
+    parts = sorted(clusters.values(), key=lambda c: (-size(c), c[1], c[0]))
+    merge_enclosed(local, parts)
+    needed = max(SPLIT_MIN_SIZE * scale, SPLIT_RATIO * max(map(size, parts)))
+    major = [c for c in parts if size(c) >= needed]
+    if len(major) < 2:
+        return [group]
+    for part in parts:
+        if size(part) < needed:
+            join(min(major, key=lambda c: box_gap(c, part)), part)
+    return [[c[0]+left, c[1]+top, c[2]+left, c[3]+top, c[4], [int(page_id[i]) for i in c[5]]] for c in major]
+
+
 def groups(mask):
     mask = mask.astype(np.uint8).copy()
     h, w = mask.shape
@@ -85,6 +166,8 @@ def groups(mask):
                 a = components[j]
                 a[:4] = [min(a[0],c[0]),min(a[1],c[1]),max(a[2],c[2]),max(a[3],c[3])]
                 a[4] += c[4]; a[5].extend(c[5])
+    scale = max(1, max(h, w) / 1200)
+    components = [part for c in components for part in split_group(labels, c, scale)]
     minimum = max(5, max(h, w) * .02)
     return labels, [c for c in components if c[4] >= 8 and max(c[2]-c[0], c[3]-c[1]) >= minimum]
 

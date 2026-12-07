@@ -63,6 +63,27 @@ class DetectionTests(unittest.TestCase):
             detect(image)
         np.testing.assert_array_equal(captures[0],captures[1])
 
+    def triangles(self, shift):
+        im=Image.new('L',(600,500),255); d=ImageDraw.Draw(im)
+        d.line([(100,100),(300,100),(100,300),(100,100)],fill=0,width=3)
+        d.line([(240+shift,60+shift),(240+shift,260+shift),(40+shift,260+shift),(240+shift,60+shift)],fill=0,width=3)
+        return im
+
+    def test_overlapping_boxes_with_separate_strokes(self):
+        objects=detect(self.triangles(100))['objects']
+        self.assertEqual(len(objects),2)
+        a,b=(o['box'] for o in objects)
+        self.assertGreater(iou(a,b),0)  # The boxes overlap; the strokes do not.
+
+    def test_nearly_touching_strokes_stay_grouped(self):
+        self.assertEqual(detect(self.triangles(60))['count'],1)
+
+    def test_uneven_separate_parts_stay_grouped(self):
+        im=Image.new('L',(600,400),255); d=ImageDraw.Draw(im)
+        d.line([(100,300),(100,100),(300,100)],fill=0,width=3)
+        d.ellipse((200,200,280,280),outline=0,width=3)  # Detached part, under 0.65 of the rest.
+        self.assertEqual(detect(im)['count'],1)
+
     def test_matching(self):
         a={'box':[0,0,10,10]}; b={'box':[5,0,15,10]}; self.assertAlmostEqual(iou(a['box'],b['box']),1/3); self.assertEqual(match([a,a],[a]),[(0,0)])
     def test_failure_breakdown(self):

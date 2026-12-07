@@ -137,7 +137,7 @@ python tests/evaluate_inference.py --split val
 
 Run `python 08_Detection/detect.py image.png --output annotated.png` to print JSON detections and optionally save an annotated image. `python 08_Detection/evaluate.py --source dev --set clean --output /tmp/scenes` generates and evaluates composites; `close` and `overlap` exercise harder layouts.
 
-The detector extracts foreground using the single-sketch preprocessing rules, removes page-edge lines, groups nearby connected strokes, and classifies each isolated group with the existing HOG/SVM model. Disconnected strokes may split, nearby drawings may merge, and overlapping drawings are especially difficult. The dev classifier results are optimistic because the classifier was trained on train and validation data. The test split was already used earlier in the project.
+The detector extracts foreground using the single-sketch preprocessing rules, removes page-edge lines, groups nearby connected strokes, splits a group again when its strokes form two or more comparably sized clusters more than about 16 px apart (so overlapping boxes alone no longer force a merge), and classifies each isolated group with the existing HOG/SVM model. Disconnected strokes may split, nearby drawings may merge, and overlapping drawings are especially difficult. The dev classifier results are optimistic because the classifier was trained on train and validation data. The test split was already used earlier in the project.
 
 Objects whose longest side is below 2% of the page's longest side (or 5 pixels, whichever is larger) are ignored after grouping, so genuinely tiny drawings can be missed. Isolated one- and two-pixel components cannot start an object, though they can be attached as details to a nearby group.
 
