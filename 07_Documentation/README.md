@@ -132,3 +132,13 @@ python 03_Classification/inference.py path/to/sketch.png
 python -m unittest discover -s tests -v
 python tests/evaluate_inference.py --split val
 ```
+
+## Detection
+
+Run `python 08_Detection/detect.py image.png --output annotated.png` to print JSON detections and optionally save an annotated image. `python 08_Detection/evaluate.py --source dev --set clean --output /tmp/scenes` generates and evaluates composites; `close` and `overlap` exercise harder layouts.
+
+The detector extracts foreground using the single-sketch preprocessing rules, removes page-edge lines, groups nearby connected strokes, and classifies each isolated group with the existing HOG/SVM model. Disconnected strokes may split, nearby drawings may merge, and overlapping drawings are especially difficult. The dev classifier results are optimistic because the classifier was trained on train and validation data. The test split was already used earlier in the project.
+
+Objects whose longest side is below 2% of the page's longest side (or 5 pixels, whichever is larger) are ignored after grouping, so genuinely tiny drawings can be missed. Isolated one- and two-pixel components cannot start an object, though they can be attached as details to a nearby group.
+
+Marks whose longest side is under 2% of the page's longer side are ignored, so genuinely tiny drawings are missed. A larger stray mark is counted as an object. Long lines near the page edge are treated as a frame; a frame drawn further inside the page is not removed.

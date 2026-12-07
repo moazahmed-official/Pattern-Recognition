@@ -1,0 +1,128 @@
+"""Classical connected-component sketch detection."""
+import sys
+from pathlib import Path
+
+import cv2
+import numpy as np
+from PIL import Image, ImageDraw
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / '03_Classification'))
+from preprocessing import foreground, prepare_image, hog_features
+from inference import classify_features, load_model
+
+
+def groups(mask):
+    mask = mask.astype(np.uint8).copy()
+    h, w = mask.shape
+    # Remove only long strokes close to a page edge, including rectangular frames.
+    for horizontal in (True, False):
+        length = w if horizontal else h
+        kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (max(3, int(length * .75)), 1) if horizontal else (1, max(3, int(length * .75))))
+        lines = cv2.morphologyEx(mask, cv2.MORPH_OPEN, kernel)
+        edge = np.zeros_like(mask)
+        if horizontal:
+            edge[:max(2, h // 30)] = 1; edge[-max(2, h // 30):] = 1
+        else:
+            edge[:, :max(2, w // 30)] = 1; edge[:, -max(2, w // 30):] = 1
+        mask[lines.astype(bool) & edge.astype(bool)] = 0
+    n, labels, stats, _ = cv2.connectedComponentsWithStats(mask, 8)
+    # Single- and two-pixel components are retained for later attachment, but
+    # cannot start an object. This prevents salt noise from dominating merging.
+    components = []
+    small = []
+    for i in range(1, n):
+        x, y, cw, ch, area = (int(v) for v in stats[i])
+        component = [x, y, x+cw, y+ch, area, [i]]
+        (small if area <= 2 else components).append(component)
+
+    # Union all nearby boxes in each pass, then repeat because a merged box
+    # may contain or approach another component. Chunking bounds memory.
+    while len(components) > 1:
+        boxes = np.asarray([c[:4] for c in components])
+        sizes = np.maximum(boxes[:, 2]-boxes[:, 0], boxes[:, 3]-boxes[:, 1])
+        parent = list(range(len(components)))
+        def root(i):
+            while parent[i] != i:
+                parent[i] = parent[parent[i]]
+                i = parent[i]
+            return i
+        merged = False
+        for start in range(0, len(boxes), 256):
+            a = boxes[start:start+256]
+            dx = np.maximum(0, np.maximum(a[:, None, 0]-boxes[None, :, 2], boxes[None, :, 0]-a[:, None, 2]))
+            dy = np.maximum(0, np.maximum(a[:, None, 1]-boxes[None, :, 3], boxes[None, :, 1]-a[:, None, 3]))
+            gap = np.minimum(4, np.maximum(3, np.maximum(sizes[start:start+256, None], sizes[None, :]) * .12))
+            rows, cols = np.nonzero(dx*dx + dy*dy <= gap*gap)
+            for row, j in zip(rows.tolist(), cols.tolist()):
+                i = start + row
+                if i >= j: continue
+                ri, rj = root(i), root(j)
+                if ri != rj:
+                    parent[rj] = ri
+                    merged = True
+        if not merged: break
+        combined = {}
+        for i, c in enumerate(components):
+            key = root(i)
+            if key not in combined:
+                combined[key] = c.copy(); combined[key][5] = c[5].copy()
+            else:
+                a = combined[key]
+                a[:4] = [min(a[0],c[0]),min(a[1],c[1]),max(a[2],c[2]),max(a[3],c[3])]
+                a[4] += c[4]; a[5].extend(c[5])
+        components = list(combined.values())
+
+    # Attach tiny details within or near a substantial group; isolated noise
+    # never initiates an object. Preserve their original labels for isolation.
+    if components and small:
+        boxes = np.asarray([c[:4] for c in components])
+        for c in small:
+            dx = np.maximum(0, np.maximum(c[0]-boxes[:, 2], boxes[:, 0]-c[2]))
+            dy = np.maximum(0, np.maximum(c[1]-boxes[:, 3], boxes[:, 1]-c[3]))
+            candidates = np.flatnonzero(dx*dx + dy*dy <= 16)
+            if len(candidates):
+                j = int(candidates[np.argmin(dx[candidates]**2 + dy[candidates]**2)])
+                a = components[j]
+                a[:4] = [min(a[0],c[0]),min(a[1],c[1]),max(a[2],c[2]),max(a[3],c[3])]
+                a[4] += c[4]; a[5].extend(c[5])
+    minimum = max(5, max(h, w) * .02)
+    return labels, [c for c in components if c[4] >= 8 and max(c[2]-c[0], c[3]-c[1]) >= minimum]
+
+
+
+def detect(source):
+    image, gray, background, ink = foreground(source)
+    names = [str(n) for n in load_model()['class_names']]
+    result = dict(status='no_object', image_size=[image.width, image.height], count=0,
+                  counts_per_class={n: 0 for n in names}, score_type='decision_function', objects=[])
+    if ink is None or not ink.any(): return result
+    labels, components = groups(ink)
+    for x1, y1, x2, y2, area, ids in sorted(components, key=lambda c: (c[1], c[0], c[3], c[2])):
+        selected = np.isin(labels[y1:y2, x1:x2], ids)
+        crop = np.full((y2-y1+2, x2-x1+2), 255, np.uint8)
+        normalized = np.clip(gray[y1:y2, x1:x2].astype(np.int16) + 255-background, 0, 255).astype(np.uint8)
+        crop[1:-1, 1:-1][selected] = normalized[selected]
+        prepared = prepare_image(crop)
+        if prepared is None: continue
+        prediction = classify_features(hog_features(prepared).reshape(1, -1))
+        obj = dict(box=[x1,y1,x2,y2], class_name=prediction['predicted_class'], class_index=prediction['class_index'], top3=prediction['top3'])
+        result['objects'].append(obj); result['counts_per_class'][obj['class_name']] += 1
+    result['count'] = len(result['objects'])
+    if result['count']: result['status'] = 'ok'
+    return result
+
+
+def annotate(source, result):
+    image, gray, _, _ = foreground(source)
+    # Foreground has already composited transparency and chosen the backdrop.
+    # Use it for transparent sources so white and black strokes stay visible.
+    if 'A' in image.getbands() or 'transparency' in image.info:
+        image = Image.fromarray(gray).convert('RGB') if gray is not None else Image.new('RGB', image.size, 'white')
+    else:
+        image = image.convert('RGB')
+    draw = ImageDraw.Draw(image)
+    for obj in result['objects']:
+        x1,y1,x2,y2 = obj['box']
+        draw.rectangle((x1,y1,x2-1,y2-1), outline='red', width=2)
+        draw.text((x1,y1), obj['class_name'], fill='red', stroke_width=1, stroke_fill='white')
+    return image

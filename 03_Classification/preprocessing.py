@@ -30,8 +30,8 @@ def _image(source):
         raise InvalidImageError(f"Invalid image: {exc}") from exc
 
 
-def prepare_image(source):
-    """Return a 28x28 uint8 image, or None if no visible ink is present."""
+def foreground(source):
+    """Return transposed image, grayscale, background and ink mask."""
     image = _image(source)
     if image.width == 0 or image.height == 0:
         raise InvalidImageError("Invalid image: empty dimensions")
@@ -43,7 +43,7 @@ def prepare_image(source):
     rgba = np.asarray(image.convert('RGBA'), dtype=np.uint8)
     alpha = rgba[..., 3].astype(np.float32) / 255
     if not np.any(alpha):
-        return None
+        return image, None, None, None
     rgb = rgba[..., :3].astype(np.float32)
     white = np.uint8(np.rint(rgb * alpha[..., None] + 255 * (1 - alpha[..., None])))
     gray = np.asarray(Image.fromarray(white).convert('L'))
@@ -57,7 +57,13 @@ def prepare_image(source):
         gray = 255 - gray
         background = 255 - background
     ink = gray.astype(np.int16) < background - MIN_CONTRAST
-    if not ink.any():
+    return image, gray, background, ink
+
+
+def prepare_image(source):
+    """Return a 28x28 uint8 image, or None if no visible ink is present."""
+    image, gray, background, ink = foreground(source)
+    if ink is None or not ink.any():
         return None
     # Already prepared (in any colour mode or polarity): do not resample again.
     if gray.shape == (28, 28) and background == 255 and (

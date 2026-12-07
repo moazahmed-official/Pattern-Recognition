@@ -1,0 +1,67 @@
+{
+  "source": "test",
+  "set": "overlap",
+  "scenes": 400,
+  "seed": 42,
+  "class_agnostic_precision": 0.7942148760330578,
+  "class_agnostic_recall": 0.6021303258145363,
+  "class_aware_precision": 0.6090909090909091,
+  "class_aware_recall": 0.4617794486215539,
+  "class_aware_f1": 0.5253029223093373,
+  "exact_object_count_accuracy": 0.075,
+  "exact_per_class_count_accuracy": 0.01,
+  "per_class_count_errors": {
+    "cat": {
+      "over": 68,
+      "under": 85,
+      "mean_absolute": 0.3825
+    },
+    "dog": {
+      "over": 124,
+      "under": 86,
+      "mean_absolute": 0.525
+    },
+    "car": {
+      "over": 23,
+      "under": 96,
+      "mean_absolute": 0.2975
+    },
+    "tree": {
+      "over": 10,
+      "under": 101,
+      "mean_absolute": 0.2775
+    },
+    "house": {
+      "over": 7,
+      "under": 77,
+      "mean_absolute": 0.21
+    },
+    "bicycle": {
+      "over": 40,
+      "under": 90,
+      "mean_absolute": 0.325
+    },
+    "airplane": {
+      "over": 42,
+      "under": 100,
+      "mean_absolute": 0.355
+    },
+    "fish": {
+      "over": 27,
+      "under": 92,
+      "mean_absolute": 0.2975
+    }
+  },
+  "classification_accuracy_localised": 0.7669094693028096,
+  "tp": 961,
+  "fp": 249,
+  "fn": 635,
+  "class_aware_tp": 737,
+  "class_aware_fp": 473,
+  "class_aware_fn": 859,
+  "split_truth_boxes": 9,
+  "merge_prediction_boxes": 390,
+  "other_missed_truth_boxes": 8,
+  "other_false_positive_boxes": 28,
+  "ground_truth_box_classification_accuracy_evaluation_only": 0.8590225563909775
+}

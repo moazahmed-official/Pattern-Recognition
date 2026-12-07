@@ -30,6 +30,11 @@ def predict_image(source):
     if features is None:
         return {"status": "no_object", "predicted_class": None, "class_index": None,
                 "message": "no object detected", "top3": [], "score_type": "decision_function"}
+    return classify_features(features)
+
+
+def classify_features(features):
+    """Classify a feature row and retain predict-first raw score ranking."""
     data = load_model()
     model, names = data['model'], data['class_names']
     predicted = int(model.predict(features)[0])
