@@ -1,0 +1,58 @@
+import io
+
+import pandas as pd
+from PIL import Image, ImageOps
+import streamlit as st
+
+import data_access as data
+from ui import error, hero, stat_card
+
+
+def render():
+    hero('Image prediction', 'Upload a sketch to classify one drawing or detect several drawings on a page.')
+    mode = st.radio('Prediction mode', ['Single', 'Multi-object'], horizontal=True)
+    if mode == 'Multi-object':
+        st.info('Overlapping or touching sketches may be detected or counted incorrectly. '
+                'Sketches with large separate parts may split. Leave visible space between '
+                'sketches. Any mark gets one of the eight classes; there is no unknown class.')
+    uploaded = st.file_uploader('Upload an image', type=['png', 'jpg', 'jpeg', 'bmp', 'webp'])
+    if uploaded is None:
+        st.info('Choose an image to see a prediction.')
+        return
+    try:
+        content = uploaded.getvalue()
+        with st.spinner('Analyzing your image…'):
+            result, annotated = data.predict(content, mode)
+        image_column, result_column = st.columns([1, 1])
+        with image_column:
+            with Image.open(io.BytesIO(annotated if annotated else content)) as image:
+                preview = ImageOps.exif_transpose(image).copy()
+                preview.thumbnail((700, 650))
+            st.image(preview, caption='Detected sketches' if annotated else 'Uploaded sketch')
+        with result_column:
+            if result['status'] == 'no_object':
+                st.info('No object detected. Try an image with visible sketch marks.')
+                return
+            if mode == 'Single':
+                stat_card('Predicted class', result['predicted_class'])
+                st.write('Top three results, in the model’s returned order. These are raw SVM decision scores, not calibrated probabilities.')
+                table = pd.DataFrame(result['top3'])[['class_name', 'score']]
+                st.dataframe(table.rename(columns={'class_name': 'Class', 'score': 'Decision score'}), hide_index=True)
+            else:
+                stat_card('Objects detected', result['count'])
+                st.write('Counts by class')
+                counts = sorted(result['counts_per_class'].items(), key=lambda item: (-item[1], item[0]))
+                st.bar_chart(pd.DataFrame(counts, columns=['Class', 'Count']).set_index('Class'))
+                st.caption('Boxes use image coordinates. Scores are raw SVM decision scores.')
+                rows = []
+                for index, obj in enumerate(result['objects'], 1):
+                    x1, y1, x2, y2 = obj['box']
+                    rows.append({'#': index, 'Class': obj['class_name'], 'x1': x1, 'y1': y1,
+                                 'x2': x2, 'y2': y2, 'Top score': obj['top3'][0]['score']})
+                st.dataframe(pd.DataFrame(rows), hide_index=True)
+    except Exception as exc:
+        error(exc)
+
+
+if __name__ == '__main__':
+    render()

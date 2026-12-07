@@ -142,3 +142,7 @@ The detector extracts foreground using the single-sketch preprocessing rules, re
 Objects whose longest side is below 2% of the page's longest side (or 5 pixels, whichever is larger) are ignored after grouping, so genuinely tiny drawings can be missed. Isolated one- and two-pixel components cannot start an object, though they can be attached as details to a nearby group.
 
 Marks whose longest side is under 2% of the page's longer side are ignored, so genuinely tiny drawings are missed. A larger stray mark is counted as an object. Long lines near the page edge are treated as a frame; a frame drawn further inside the page is not removed.
+
+## Dashboard
+
+Install `requirements.txt` with Python 3.12. The dashboard must be run from the repository root: `streamlit run 09_Dashboard/app.py`. The dashboard explores the dataset, image predictions, model comparisons, and clustering artifacts.
