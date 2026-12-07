@@ -118,3 +118,17 @@ K-Means is evaluated using clustering metrics rather than accuracy.
 ## Team
 
 Add team members and supervisor information here.
+
+## Setup and inference
+
+Python 3.12 is validated. Python 3.14 fails to build the pinned scikit-image 0.25.2.
+Create an environment and install the dependencies:
+
+```sh
+python3.12 -m venv .venv        # or, without a system 3.12: uv venv -p 3.12 --seed .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python 03_Classification/inference.py path/to/sketch.png
+python -m unittest discover -s tests -v
+python tests/evaluate_inference.py --split val
+```
