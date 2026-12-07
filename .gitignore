@@ -4,3 +4,5 @@ __pycache__/
 
 # Over GitHub's 100 MB file limit
 03_Classification/random_forest_model.joblib
+
+.venv/

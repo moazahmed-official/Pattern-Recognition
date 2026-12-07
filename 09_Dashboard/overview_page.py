@@ -26,11 +26,15 @@ def render():
                 stat_card(label, value)
         st.subheader('Explore the project')
         descriptions = [('Image prediction', 'Classify a sketch or detect several.'),
+                        ('Feature visualization', 'See the exact preprocessing and HOG features.'),
+                        ('Batch prediction', 'Process multiple images and export results.'),
+                        ('Prediction history', 'Review this session’s predictions.'),
                         ('Model comparison', 'Compare saved classifiers on test data.'),
                         ('K-Means clustering', 'Explore clusters and feature spaces.')]
-        for column, (title, description) in zip(st.columns(3), descriptions):
-            with column:
-                section_card(title, description)
+        for start in range(0, len(descriptions), 3):
+            for column, (title, description) in zip(st.columns(3), descriptions[start:start + 3]):
+                with column:
+                    section_card(title, description)
         available = sum(artifacts.values())
         with st.expander(f'Artifact availability · {available} of {len(artifacts)} available'):
             for name, present in artifacts.items():

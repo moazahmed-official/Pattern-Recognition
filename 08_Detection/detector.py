@@ -173,7 +173,7 @@ def groups(mask):
 
 
 
-def detect(source):
+def detect(source, crops=None):
     image, gray, background, ink = foreground(source)
     names = [str(n) for n in load_model()['class_names']]
     result = dict(status='no_object', image_size=[image.width, image.height], count=0,
@@ -190,6 +190,7 @@ def detect(source):
         prediction = classify_features(hog_features(prepared).reshape(1, -1))
         obj = dict(box=[x1,y1,x2,y2], class_name=prediction['predicted_class'], class_index=prediction['class_index'], top3=prediction['top3'])
         result['objects'].append(obj); result['counts_per_class'][obj['class_name']] += 1
+        if crops is not None: crops.append(crop.copy())
     result['count'] = len(result['objects'])
     if result['count']: result['status'] = 'ok'
     return result

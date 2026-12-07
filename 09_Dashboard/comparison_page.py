@@ -18,7 +18,7 @@ def render():
         st.markdown('''- Precision, recall and F1 are macro averaged. The balanced test split has 300 images per class (2,400 total).
 - All four models were fitted on train + validation (13,600 rows).
 - The test split was looked at repeatedly during the project, so results are indicative.
-- The training shape of 11,200 in `models_features_report.txt` does not match the saved models.''')
+- The initial training split contained 11,200 rows.''')
     results = {}
     with st.spinner('Evaluating available saved models…'):
         for name, stem in data.MODELS.items():
@@ -79,7 +79,7 @@ def render():
         rectangles = base.mark_rect().encode(color=alt.Color('Count:Q', scale=alt.Scale(scheme='blues')),
                                              tooltip=['Actual', 'Predicted', 'Count'])
         labels = base.mark_text().encode(text='Count:Q', color=alt.condition('datum.Count > 150', alt.value('white'), alt.value('#182c3a')))
-        st.altair_chart((rectangles + labels).properties(width=500, height=500), width='content')
+        st.altair_chart((rectangles + labels).properties(height=420), width='stretch')
         st.subheader('Per-class metrics')
         st.dataframe(results[name]['per_class'].style.format({'Precision': '{:.4f}', 'Recall': '{:.4f}', 'F1': '{:.4f}'}), hide_index=True)
     except Exception as exc:

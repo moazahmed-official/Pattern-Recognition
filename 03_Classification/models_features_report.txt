@@ -5,7 +5,7 @@ MODEL: KNN
 ------------------------------------------------------------
 Feature Type: HOG
 Number of Features: 324
-Training Data Shape: (11200, 324)
+Training Data Shape: (13600, 324)
 Test Accuracy: 0.8146
 Test Weighted F1: 0.8145
 
@@ -25,7 +25,7 @@ MODEL: Linear SVM
 ------------------------------------------------------------
 Feature Type: HOG
 Number of Features: 324
-Training Data Shape: (11200, 324)
+Training Data Shape: (13600, 324)
 Test Accuracy: 0.8492
 Test Weighted F1: 0.8471
 
@@ -45,7 +45,7 @@ MODEL: Random Forest
 ------------------------------------------------------------
 Feature Type: HOG
 Number of Features: 324
-Training Data Shape: (11200, 324)
+Training Data Shape: (13600, 324)
 Test Accuracy: 0.8237
 Test Weighted F1: 0.8217
 
@@ -65,7 +65,7 @@ MODEL: RBF SVM
 ------------------------------------------------------------
 Feature Type: HOG
 Number of Features: 324
-Training Data Shape: (11200, 324)
+Training Data Shape: (13600, 324)
 Test Accuracy: 0.8700
 Test Weighted F1: 0.8711
 

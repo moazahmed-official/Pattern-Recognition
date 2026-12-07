@@ -69,6 +69,8 @@ def friendly_error(exc):
     from preprocessing import InvalidImageError
     if isinstance(exc, InvalidImageError):
         message = str(exc)
+        if '10 MB file limit' in message:
+            return 'Image exceeds the 10 MB file limit.'
         if '25 megapixel' in message:
             return 'Image exceeds the 25 megapixel limit.'
         if 'PNG, JPEG, BMP, or WebP' in message:

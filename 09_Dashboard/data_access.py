@@ -104,7 +104,6 @@ def annotate_objects(data, result):
     return image
 
 
-@st.cache_data(max_entries=16, show_spinner=False)
 def predict(data, mode):
     validate_image(data)
     if mode == 'Single':

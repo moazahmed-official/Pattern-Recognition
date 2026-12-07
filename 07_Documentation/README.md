@@ -103,13 +103,13 @@ Completed:
 - Model saving and inference testing.
 - Evaluation reports.
 
-Not yet implemented:
+Also implemented:
 - Multi-object detection and bounding-box annotations.
-- Interactive dashboard.
+- Interactive dashboard with prediction, feature visualization, batch processing, session history, comparison and clustering.
 
 ## Important Notes
 
-The best classification model achieved 87% test accuracy.
+The saved best classifier achieves 87% accuracy when evaluated on the test split. Final classifiers were fitted on the combined 13,600 training and validation examples.
 
 A separate inference test on 100 images achieved 84% accuracy.
 
@@ -145,4 +145,6 @@ Marks whose longest side is under 2% of the page's longer side are ignored, so g
 
 ## Dashboard
 
-Install `requirements.txt` with Python 3.12. The dashboard must be run from the repository root: `streamlit run 09_Dashboard/app.py`. The dashboard explores the dataset, image predictions, model comparisons, and clustering artifacts.
+Install `requirements.txt` with Python 3.12. The dashboard must be run from the repository root: `streamlit run 09_Dashboard/app.py`. The dashboard includes Overview, Image Prediction, Feature Visualization, Batch Prediction, Prediction History, Model Comparison and K-Means Clustering. Batch prediction accepts up to 50 single images or 20 multi-object images, at most 10 MB each and 100 MB total; images are limited to 25 megapixels. History is kept only in the browser session and can disappear on refresh, reconnection or server restart.
+
+Classifier metrics recomputed from saved models on the test split are distinct from synthetic-scene detection results. The test set was reused during development, so test metrics are indicative rather than an untouched final evaluation. Detection results are from synthetic scenes; real photos and scans have not been validated. Touching or overlapping sketches can merge, and disconnected parts can split.

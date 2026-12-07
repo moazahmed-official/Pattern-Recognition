@@ -5,6 +5,7 @@ from PIL import Image, ImageOps
 import streamlit as st
 
 import data_access as data
+import history
 from ui import error, hero, stat_card
 
 
@@ -22,7 +23,14 @@ def render():
     try:
         content = uploaded.getvalue()
         with st.spinner('Analyzing your image…'):
-            result, annotated = data.predict(content, mode)
+            key = (uploaded.file_id, mode)
+            cached = st.session_state.get('latest_prediction')
+            if cached and cached[0] == key:
+                result, annotated = cached[1:]
+            else:
+                result, annotated = data.predict(content, mode)
+                st.session_state['latest_prediction'] = (key, result, annotated)
+        history.add(st.session_state, uploaded.name, mode, result, key=key)
         image_column, result_column = st.columns([1, 1])
         with image_column:
             with Image.open(io.BytesIO(annotated if annotated else content)) as image:
@@ -51,6 +59,7 @@ def render():
                                  'x2': x2, 'y2': y2, 'Top score': obj['top3'][0]['score']})
                 st.dataframe(pd.DataFrame(rows), hide_index=True)
     except Exception as exc:
+        history.add(st.session_state, uploaded.name, mode, status='error', key=(uploaded.file_id, mode))
         error(exc)
 
 
