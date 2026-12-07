@@ -1,0 +1,83 @@
+PATTERN RECOGNITION - DETAILED MODEL REPORT
+============================================================
+
+MODEL: KNN
+------------------------------------------------------------
+Feature Type: HOG
+Number of Features: 324
+Training Data Shape: (11200, 324)
+Test Accuracy: 0.8146
+Test Weighted F1: 0.8145
+
+Best Parameters:
+Algorithm: KNN
+Feature: HOG
+K: 15.0
+C: nan
+Accuracy: 0.82375
+F1 Score: 0.8242105442977966
+Trees: nan
+Leaf: nan
+Gamma: nan
+
+
+MODEL: Linear SVM
+------------------------------------------------------------
+Feature Type: HOG
+Number of Features: 324
+Training Data Shape: (11200, 324)
+Test Accuracy: 0.8492
+Test Weighted F1: 0.8471
+
+Best Parameters:
+Algorithm: LinearSVC
+Feature: HOG
+K: nan
+C: 0.1
+Accuracy: 0.8266666666666667
+F1 Score: 0.8228552579238698
+Trees: nan
+Leaf: nan
+Gamma: nan
+
+
+MODEL: Random Forest
+------------------------------------------------------------
+Feature Type: HOG
+Number of Features: 324
+Training Data Shape: (11200, 324)
+Test Accuracy: 0.8237
+Test Weighted F1: 0.8217
+
+Best Parameters:
+Algorithm: Random Forest
+Feature: HOG
+K: nan
+C: nan
+Accuracy: 0.8270833333333333
+F1 Score: 0.8248705626425993
+Trees: 400.0
+Leaf: 1.0
+Gamma: nan
+
+
+MODEL: RBF SVM
+------------------------------------------------------------
+Feature Type: HOG
+Number of Features: 324
+Training Data Shape: (11200, 324)
+Test Accuracy: 0.8700
+Test Weighted F1: 0.8711
+
+Best Parameters:
+Algorithm: RBF SVM
+Feature: HOG
+K: nan
+C: 10.0
+Accuracy: 0.87875
+F1 Score: 0.8790955016701626
+Trees: nan
+Leaf: nan
+Gamma: scale
+
+
