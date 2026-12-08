@@ -159,6 +159,17 @@ K-Means is evaluated using clustering metrics rather than accuracy.
 - **Faculty:** Faculty of Computers & Artificial Intelligence
 - **University:** Minia National University
 
+## Team Contributions
+
+| Team member | Contribution |
+|---|---|
+| Arzaq Ghoneim Mohamed Refai | Data Preparation, Cleaning, and Preprocessing. |
+| Jessica Atef Wahba Ibrahim | Classification, Model Training, and Evaluation. |
+| July Ashraf Taalab | K-Means Clustering and Clustering Analysis. |
+| Moaz Ahmed Mohamed Mohamed | Multi-Object Detection, Object Counting, and System Integration. |
+| Mohamed Emad Fayez Abdelwahed | Dashboard Architecture, Model Integration, Analytics, and Interactive Visualizations. |
+| Mohamed Abdelrahim Mahrous Mohamed | Prediction Interface, Single and Batch Prediction, Results History, CSV Export, Input Validation, and Application Testing. |
+
 ## Setup and inference
 
 Python 3.12 is validated. Python 3.14 fails to build the pinned scikit-image 0.25.2.

@@ -211,6 +211,17 @@ The repository includes an evaluator (`08_Detection/evaluate_real.py`); independ
 - **Faculty:** Faculty of Computers & Artificial Intelligence
 - **University:** Minia National University
 
+### Team Contributions
+
+| Team member | Contribution |
+|---|---|
+| Arzaq Ghoneim Mohamed Refai | Data Preparation, Cleaning, and Preprocessing. |
+| Jessica Atef Wahba Ibrahim | Classification, Model Training, and Evaluation. |
+| July Ashraf Taalab | K-Means Clustering and Clustering Analysis. |
+| Moaz Ahmed Mohamed Mohamed | Multi-Object Detection, Object Counting, and System Integration. |
+| Mohamed Emad Fayez Abdelwahed | Dashboard Architecture, Model Integration, Analytics, and Interactive Visualizations. |
+| Mohamed Abdelrahim Mahrous Mohamed | Prediction Interface, Single and Batch Prediction, Results History, CSV Export, Input Validation, and Application Testing. |
+
 Work developed for learning and demonstration in the Pattern Recognition course. AI coding assistants were used during development; the submitted team should review, understand and be able to explain the code and results.
 
 ## References & dataset license

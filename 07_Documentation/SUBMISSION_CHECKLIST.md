@@ -13,6 +13,7 @@ No official course submission instructions were found in the project or its hand
 
 ## Team and academic details
 - [x] Six team members, supervisors, course, department, faculty and university added to both reports, the first slide and both `README.md` files; PDFs exported again.
+- [x] Team Contributions added to both reports and both `README.md` files; report PDFs exported again. The presentation is unchanged.
 
 ## Confirm before submitting
 - [ ] Any report template, page limit or citation style your course requires (unverified).
