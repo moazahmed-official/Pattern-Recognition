@@ -21,7 +21,8 @@
 - [x] All other models, scalers, features and labels the dashboard needs are tracked in Git.
 
 ## Repository
-- [ ] Commit the Phase F changes (they include the new calibrated model); a clone made before that lacks them.
+- [x] Phase F changes committed (`ffb510d`), including the calibrated model.
+- [x] Presentation, reorganised documentation and tracker fixes committed and pushed.
 - [ ] Push only after reviewing, then clone into a new folder and run the commands below.
 - [x] `.gitignore` excludes virtual environments, caches, secrets, logs and local sketch, result and demo folders.
 

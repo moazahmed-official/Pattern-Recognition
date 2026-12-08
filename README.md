@@ -19,6 +19,17 @@ A complete learning-focused pipeline for recognizing hand-drawn sketches, compar
 - **Batch prediction:** single- and multi-object processing with CSV exports.
 - **Prediction history:** session-scoped, searchable/filterable history with CSV export.
 
+## Technologies and algorithms
+
+| Area | Used |
+|---|---|
+| Language and app | Python 3.12, Streamlit |
+| Image processing | Pillow, OpenCV, scikit-image (HOG) |
+| Machine learning | scikit-learn: KNN, Linear SVM, RBF SVM, Random Forest, K-Means, PCA, sigmoid probability calibration |
+| Detection | Classical connected-component grouping (no neural detector) |
+
+Exact versions are pinned in [`requirements.txt`](requirements.txt).
+
 ## Dataset & workflow
 
 The project uses **16,000** selected images from the [Google Quick, Draw! dataset](https://github.com/googlecreativelab/quickdraw-dataset), **2,000 per class**. Drawings were rendered, cropped, aspect-ratio-preserved, resized and centered as 28×28 grayscale inputs.
@@ -64,9 +75,11 @@ The weakest class is **dog** (F1 ≈ 0.698); cat/dog confusion is the largest pa
 | Random Forest | 0.8205 ± 0.0110 | 0.8178 ± 0.0110 |
 | RBF SVM | 0.8671 ± 0.0051 | 0.8673 ± 0.0048 |
 
-Scaling is fitted inside each fold. These temporary models are not the saved models in the table above.
+Cross-validation estimates how stable each configuration is across five train/held-out partitions. Hyperparameters were already chosen, so it is not a new tuning or test step. Scaling is fitted inside each fold. These temporary models are not the saved models in the table above.
 
 ### Calibrated RBF SVM (separate model; reused test split)
+
+SVM decision scores only rank the classes. Sigmoid calibration (5-fold, fitted on the 13,600 train+validation drawings) turns them into probability estimates in a second model.
 
 Accuracy 87.12%, log loss 0.6466, Brier score 0.2473, expected calibration error 0.0816. The original RBF SVM is unchanged and remains the default.
 
@@ -90,6 +103,16 @@ The scene generator combines source drawings; this is **not** a measurement on r
 
 Cluster IDs **are not labels**, and the structure is relatively weak. PCA in the dashboard is for visualization; it is fitted on scaled **training** features, then applied to held-out points.
 
+## Dashboard screenshots
+
+| Data overview | Calibrated prediction |
+|---|---|
+| ![Data overview page](07_Documentation/screenshots/overview.png) | ![Calibrated RBF SVM prediction; here a cat sketch is misclassified as dog](07_Documentation/screenshots/pred_calibrated.png) |
+| **Multi-object detection** | **Model comparison** |
+| ![Multi-object detection page](07_Documentation/screenshots/pred_multi.png) | ![Model comparison page](07_Documentation/screenshots/comparison.png) |
+| **Cross-validation** | **Uploaded sketch in a K-Means cluster** |
+| ![Cross-validation table](07_Documentation/screenshots/cross_validation.png) | ![Cluster view with the uploaded sketch marked](07_Documentation/screenshots/kmeans_upload.png) |
+
 ## Run locally
 
 **Prerequisite:** Python **3.12**. The pinned scientific stack is not confirmed to install on Python 3.14.
@@ -105,7 +128,7 @@ To regenerate the cross-validation and calibration files: `.venv/bin/python 03_C
 
 Open <http://localhost:8501>. Install dependencies **before** the demo day. A fresh setup was tested on Python 3.12; Windows has not been verified.
 
-**Optional model:** The Random Forest file (`random_forest_model.joblib`, approximately 224 MB uncompressed) may be omitted from Git due to its size. Without the file, the comparison page can show previously saved results but **cannot recompute that model's predictions**, and choosing Random Forest for a prediction reports the missing file. Coordinate a separate artifact transfer for a complete live comparison.
+**Optional model:** The Random Forest file (`random_forest_model.joblib`, approximately 224 MB uncompressed) is not in Git because it exceeds GitHub's 100 MB file limit; the other classifiers and the K-Means models are included. Without the file, the comparison page can show previously saved results but **cannot recompute that model's predictions**, and choosing Random Forest for a prediction reports the missing file. Coordinate a separate artifact transfer for a complete live comparison.
 
 ## Repository map
 
@@ -125,6 +148,17 @@ requirements.txt        Pinned dependencies
 ```
 
 **Launch point:** `09_Dashboard/app.py`. Full report: [`07_Documentation/report/Technical_Report.pdf`](07_Documentation/report/Technical_Report.pdf). It documents the benchmark, charts and limitations. Short version: [`Smart_Sketch_Submission_Report_3_Pages.pdf`](07_Documentation/report/Smart_Sketch_Submission_Report_3_Pages.pdf). Both have editable `.docx` sources in the same folder.
+
+## Documentation
+
+- [Getting started](07_Documentation/GETTING_STARTED.md)
+- [Methodology](07_Documentation/METHODOLOGY.md)
+- [Results](07_Documentation/RESULTS.md)
+- [Project structure](07_Documentation/PROJECT_STRUCTURE.md)
+- [Demo script](07_Documentation/DEMO.md)
+- [Real-sketch evaluation](07_Documentation/REAL_SKETCH_EVALUATION.md)
+- Presentation: [PowerPoint](07_Documentation/presentation/Smart_Sketch_Presentation.pptx) · [PDF](07_Documentation/presentation/Smart_Sketch_Presentation.pdf) · [Arabic speaker notes](07_Documentation/presentation/DEMO_SPEAKER_NOTES_AR.md)
+- Real-sketch test: [Arabic guide](07_Documentation/real_sketch_test/REAL_SKETCH_TEST_GUIDE_AR.md) · [tracker (Excel)](07_Documentation/real_sketch_test/Real_Sketch_Evaluation_Tracker.xlsx)
 
 ## Real-sketch evaluation (pending)
 

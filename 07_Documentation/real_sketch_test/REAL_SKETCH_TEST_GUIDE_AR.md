@@ -37,8 +37,8 @@
 
 1. افتحوا Streamlit محليًا: `.venv/bin/python -m streamlit run 09_Dashboard/app.py`
 2. الاختبار البصري والعد اليدوي ممكن يتم داخل الواجهة.
-3. يوجد سكربت `08_Detection/evaluate_real.py` في المشروع، لكن **صيغة ملف `labels.csv` الدقيقة غير متاحة لي هنا**. افتحوا دليل `07_Documentation/REAL_SKETCH_EVALUATION.md` والسكربت عندكم لمعرفة الأعمدة المطلوبة قبل تحويل سجل النتائج إليه.
-4. حسب تقرير Phase E يمكن تشغيله بالشكل التالي **بعد تجهيز التنسيق الصحيح للمدخلات**:
+3. للتقييم بالسكربت `08_Detection/evaluate_real.py`: حطوا الصور وملف `labels.csv` في فولدر `real_sketches/`. الأعمدة `filename,expected`، ومثال السطر: `real_009.png,car:2;tree:1`. كل صورة في الفولدر لازم يكون ليها سطر. ملف `boxes.csv` اختياري (`filename,class,x1,y1,x2,y2`). التفاصيل في [دليل التقييم](../REAL_SKETCH_EVALUATION.md).
+4. السكربت بيشغّل Multi-Object على كل الصور، فنتيجة الصور الفردية سجّلوها من الواجهة في Single Mode. التشغيل من فولدر المشروع:
 
 ```bash
 .venv/bin/python 08_Detection/evaluate_real.py real_sketches --output real_results
