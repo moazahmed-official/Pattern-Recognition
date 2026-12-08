@@ -1,6 +1,8 @@
 # Submission checklist
 
 ## Course requirements (implemented, see the reports)
+No official course submission instructions were found in the project or its handoff files, so this list is **not verified** against them.
+
 - [x] Classification with KNN and SVM (plus Random Forest).
 - [x] K-Means clustering.
 - [x] Stratified 5-fold cross-validation with Accuracy, Precision, Recall, F1 and Confusion Matrix reported.
@@ -12,8 +14,11 @@
 ## Fill in before submitting
 - [ ] Names, supervisor, course and date in both reports (`report/*.docx`), then export the PDFs again.
 - [ ] Team contribution table in the three-page report: real contributions only.
-- [ ] Team section in `README.md` of this folder.
-- [ ] Any report template, page limit or citation style your course requires.
+- [ ] Team section in both `README.md` files (repository root and this folder).
+- [ ] Team and supervisor line on the first presentation slide, then export its PDF again.
+- [ ] Any report template, page limit or citation style your course requires (unverified).
+- [ ] How the course wants the model delivered, and any file size limit (unverified).
+- [ ] Submission deadline and channel (unverified).
 - [ ] Read the reports and confirm that everyone can explain them.
 
 ## Model and data files
@@ -24,7 +29,8 @@
 ## Repository
 - [x] Phase F changes committed (`ffb510d`), including the calibrated model.
 - [x] Presentation, reorganised documentation and tracker fixes committed and pushed.
-- [ ] Push only after reviewing, then clone into a new folder and run the commands below.
+- [x] Fresh clone of GitHub commit `775215c` verified on Linux with Python 3.12: requirements installed, 51/51 tests passed, seven pages checked in headless Chrome. Random Forest was absent, as expected. Windows and macOS were not tested.
+- [ ] Commit and push any later changes after reviewing them.
 - [x] `.gitignore` excludes virtual environments, caches, secrets, logs and local sketch, result and demo folders.
 
 ## Run check
@@ -36,12 +42,14 @@ python3.12 -m venv .venv
 ```
 Install well before any demonstration; the download is large.
 
+Without a `python3.12` command, create the environment with `uv` as in [Getting started](GETTING_STARTED.md).
+
 ## Archive (if a ZIP is required)
 After committing, from the project folder:
 ```sh
 git archive --format=zip -o ../sketch_recognition.zip HEAD
 ```
-This holds tracked files only. Add the Random Forest model separately if wanted.
+This holds tracked files only. It does not include the Random Forest model or its delivery ZIP; send those separately.
 
 ## Optional or still open
 - [ ] Real-sketch evaluation (`REAL_SKETCH_EVALUATION.md`). If not run, say it was not done.

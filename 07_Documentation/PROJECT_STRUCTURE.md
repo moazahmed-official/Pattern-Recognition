@@ -39,7 +39,7 @@ Contains classification models and inference files.
 - calibrate_rbf_svm.py and calibrated_rbf_svm_model.joblib: Separate calibrated model.
 - models_features_report.txt: Saved per-model report.
 
-random_forest_model.joblib is over GitHub's file size limit, so it is not in Git and is absent from a fresh clone.
+random_forest_model.joblib is over GitHub's file size limit, so it is not in Git and is absent from a fresh clone. It is delivered separately from GitHub as `random_forest_delivery.zip` with its `.sha256` file.
 
 ### 04_KMeans/
 Contains clustering models, scalers, and inference scripts.

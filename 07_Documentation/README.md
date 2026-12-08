@@ -150,7 +150,8 @@ Add team members and supervisor information here.
 ## Setup and inference
 
 Python 3.12 is validated. Python 3.14 fails to build the pinned scikit-image 0.25.2.
-Create an environment and install the dependencies:
+Create an environment and install the dependencies (full `uv` commands are in
+[Getting started](GETTING_STARTED.md)):
 
 ```sh
 python3.12 -m venv .venv        # or, without a system 3.12: uv venv -p 3.12 --seed .venv

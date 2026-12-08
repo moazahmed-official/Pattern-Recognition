@@ -17,7 +17,7 @@ python3.12 -m venv .venv
 .venv/bin/python -m streamlit run 09_Dashboard/app.py
 ```
 
-Without one, using [uv](https://docs.astral.sh/uv/):
+Without one (no `python3.12` command), using [uv](https://docs.astral.sh/uv/):
 
 ```sh
 uv venv --python 3.12 .venv
@@ -28,6 +28,22 @@ uv pip install --python .venv/bin/python -r requirements.txt
 On Windows use `.venv\Scripts\python` in place of `.venv/bin/python` (not tested on Windows).
 
 Open <http://localhost:8501>.
+
+## Random Forest model (delivered separately)
+
+`random_forest_model.joblib` is not on GitHub, so a clone does not have it. The team delivers it outside GitHub as `random_forest_delivery.zip` with `random_forest_delivery.zip.sha256`. With both files in the same folder (Linux):
+
+```sh
+sha256sum -c random_forest_delivery.zip.sha256
+```
+
+Unzip it, copy `random_forest_model.joblib` into the repository's `03_Classification/`, then from the repository root:
+
+```sh
+.venv/bin/python 03_Classification/verify_random_forest.py
+```
+
+Only load a model file that you received from the team: loading a joblib file can run code.
 
 ## Check the installation
 
@@ -42,7 +58,7 @@ Open <http://localhost:8501>.
 | Install fails while building scikit-image | Wrong Python version. Recreate `.venv` with 3.12. |
 | `No module named streamlit` | Use `.venv/bin/python -m streamlit`, not a global `streamlit`. |
 | Port 8501 is in use | Add `--server.port 8502`. |
-| "Random Forest unavailable" on Model Comparison | Expected in a fresh clone: the model is too large for Git. Copy `random_forest_model.joblib` into `03_Classification/` from the original handoff. The other pages do not need it. |
+| "Random Forest unavailable" on Model Comparison | Expected in a fresh clone: the model is too large for Git. Add it from the separate delivery package (see above). The other pages open without it; choosing Random Forest for a prediction reports the missing file. |
 | "Required file is unavailable: …" | Restore the named file with Git, for example `git checkout -- <path>`. |
 | "No object detected" | The page has no visible ink, or the marks are too faint or tiny. Use dark ink on a plain light background. |
 | "Unsupported colour mode" | Save the image as RGB (CMYK is not supported). |

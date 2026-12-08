@@ -115,7 +115,7 @@ Cluster IDs **are not labels**, and the structure is relatively weak. PCA in the
 
 ## Run locally
 
-**Prerequisite:** Python **3.12**. The pinned scientific stack is not confirmed to install on Python 3.14.
+**Prerequisite:** Python **3.12**. Python 3.14 cannot build the pinned scikit-image 0.25.2.
 
 ```bash
 # Run from the repository root (Linux/macOS)
@@ -124,11 +124,21 @@ python3.12 -m venv .venv
 .venv/bin/python -m streamlit run 09_Dashboard/app.py
 ```
 
+If your system has no `python3.12` command, use [uv](https://docs.astral.sh/uv/) instead:
+
+```bash
+uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python -r requirements.txt
+.venv/bin/python -m streamlit run 09_Dashboard/app.py
+```
+
+See [Getting started](07_Documentation/GETTING_STARTED.md) for checks and troubleshooting.
+
 To regenerate the cross-validation and calibration files: `.venv/bin/python 03_Classification/cross_validation.py` and `.venv/bin/python 03_Classification/calibrate_rbf_svm.py`.
 
 Open <http://localhost:8501>. Install dependencies **before** the demo day. A fresh setup was tested on Python 3.12; Windows has not been verified.
 
-**Optional model:** The Random Forest file (`random_forest_model.joblib`, approximately 224 MB uncompressed) is not in Git because it exceeds GitHub's 100 MB file limit; the other classifiers and the K-Means models are included. Without the file, the comparison page can show previously saved results but **cannot recompute that model's predictions**, and choosing Random Forest for a prediction reports the missing file. For a complete live comparison, get the separate delivery package from the team and copy the model into `03_Classification/`. To check the file: `.venv/bin/python 03_Classification/verify_random_forest.py`.
+**Optional model:** The Random Forest file (`random_forest_model.joblib`, approximately 224 MB uncompressed) is not in Git because it exceeds GitHub's 100 MB file limit; the other classifiers and the K-Means models are included. Without the file, the comparison page can show previously saved results but **cannot recompute that model's predictions**, and choosing Random Forest for a prediction reports the missing file. The model and its package are delivered **separately from GitHub**, as `random_forest_delivery.zip` with `random_forest_delivery.zip.sha256`; cloning or downloading the repository does not include them. For a complete live comparison, get both files from the team, check the ZIP against the checksum, and copy the model into `03_Classification/`. To check the file: `.venv/bin/python 03_Classification/verify_random_forest.py`.
 
 ## Repository map
 
