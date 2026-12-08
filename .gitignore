@@ -16,3 +16,6 @@ venv/
 real_sketches/
 real_results/
 demo_pages/
+
+# Separate delivery packages (large model files)
+deliverables/

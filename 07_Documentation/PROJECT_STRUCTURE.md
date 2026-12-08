@@ -34,6 +34,7 @@ Contains classification models and inference files.
 - classification_notebook.ipynb: Classification experiments.
 - preprocessing.py: Image preparation and HOG features.
 - shape_features.py: The 12 Shape features.
+- verify_random_forest.py: Checks the separately delivered Random Forest model.
 - cross_validation.py: 5-fold cross-validation on the training split.
 - calibrate_rbf_svm.py and calibrated_rbf_svm_model.joblib: Separate calibrated model.
 - models_features_report.txt: Saved per-model report.

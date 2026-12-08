@@ -128,7 +128,7 @@ To regenerate the cross-validation and calibration files: `.venv/bin/python 03_C
 
 Open <http://localhost:8501>. Install dependencies **before** the demo day. A fresh setup was tested on Python 3.12; Windows has not been verified.
 
-**Optional model:** The Random Forest file (`random_forest_model.joblib`, approximately 224 MB uncompressed) is not in Git because it exceeds GitHub's 100 MB file limit; the other classifiers and the K-Means models are included. Without the file, the comparison page can show previously saved results but **cannot recompute that model's predictions**, and choosing Random Forest for a prediction reports the missing file. Coordinate a separate artifact transfer for a complete live comparison.
+**Optional model:** The Random Forest file (`random_forest_model.joblib`, approximately 224 MB uncompressed) is not in Git because it exceeds GitHub's 100 MB file limit; the other classifiers and the K-Means models are included. Without the file, the comparison page can show previously saved results but **cannot recompute that model's predictions**, and choosing Random Forest for a prediction reports the missing file. For a complete live comparison, get the separate delivery package from the team and copy the model into `03_Classification/`. To check the file: `.venv/bin/python 03_Classification/verify_random_forest.py`.
 
 ## Repository map
 

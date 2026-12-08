@@ -17,7 +17,8 @@
 - [ ] Read the reports and confirm that everyone can explain them.
 
 ## Model and data files
-- [ ] **Random Forest model**: `03_Classification/random_forest_model.joblib` (about 224 MB) is not in Git. Without it all seven pages open, but Model Comparison shows only its saved report values. Deliver it separately (compressed it is about 33 MB) or include it in the submission archive.
+- [x] Random Forest delivery package prepared and verified: `deliverables/random_forest_delivery.zip` (about 33 MB, local only, not in Git). Clean Python 3.12 install; test accuracy 0.8237 and macro F1 0.8217, matching the saved values.
+- [ ] **Send the Random Forest package** with the submission, with its `.sha256` file. Without the model all seven pages open, but Model Comparison shows only saved report values for Random Forest.
 - [x] All other models, scalers, features and labels the dashboard needs are tracked in Git.
 
 ## Repository
