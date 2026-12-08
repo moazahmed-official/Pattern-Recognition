@@ -81,8 +81,8 @@ Contains project documentation files.
 - PROJECT_STRUCTURE.md, METHODOLOGY.md, RESULTS.md
 - GETTING_STARTED.md, REAL_SKETCH_EVALUATION.md, DEMO.md
 - screenshots/
-- presentation/: Slides (PowerPoint and PDF) and Arabic speaker notes.
-- real_sketch_test/: Arabic test guide and Excel tracker.
+- presentation/: Slides (PowerPoint and PDF) and speaker notes.
+- real_sketch_test/: Test guide and Excel tracker.
 - report/: Technical report and three-page report (Word sources and PDFs).
 - SUBMISSION_CHECKLIST.md
 

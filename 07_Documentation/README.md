@@ -145,7 +145,19 @@ K-Means is evaluated using clustering metrics rather than accuracy.
 
 ## Team
 
-Add team members and supervisor information here.
+1. Arzaq Ghoneim Mohamed Refai
+2. Jessica Atef Wahba Ibrahim
+3. July Ashraf Taalab
+4. Moaz Ahmed Mohamed Mohamed
+5. Mohamed Emad Fayez Abdelwahed
+6. Mohamed Abdelrahim Mahrous Mohamed
+
+- **Supervisor:** Dr. Mina Younan
+- **Assistant Supervisor:** Dr. Marco Edward
+- **Course:** Pattern Recognition
+- **Department:** Artificial Intelligence
+- **Faculty:** Faculty of Computers & Artificial Intelligence
+- **University:** Minia National University
 
 ## Setup and inference
 

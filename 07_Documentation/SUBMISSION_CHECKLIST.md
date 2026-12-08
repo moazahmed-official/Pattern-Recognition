@@ -11,11 +11,10 @@ No official course submission instructions were found in the project or its hand
 - [x] Model selection, read-only parameter exploration and evaluation.
 - [ ] Confirm against the handout that read-only parameter exploration is enough.
 
-## Fill in before submitting
-- [ ] Names, supervisor, course and date in both reports (`report/*.docx`), then export the PDFs again.
-- [ ] Team contribution table in the three-page report: real contributions only.
-- [ ] Team section in both `README.md` files (repository root and this folder).
-- [ ] Team and supervisor line on the first presentation slide, then export its PDF again.
+## Team and academic details
+- [x] Six team members, supervisors, course, department, faculty and university added to both reports, the first slide and both `README.md` files; PDFs exported again.
+
+## Confirm before submitting
 - [ ] Any report template, page limit or citation style your course requires (unverified).
 - [ ] How the course wants the model delivered, and any file size limit (unverified).
 - [ ] Submission deadline and channel (unverified).

@@ -1,6 +1,6 @@
 # Demonstration plan (about 8 minutes)
 
-This is the full dashboard walkthrough. For the 10-minute slides-plus-demo talk, use the shorter 3½-minute demo in the [Arabic speaker notes](presentation/DEMO_SPEAKER_NOTES_AR.md).
+This is the full dashboard walkthrough. For the 10-minute slides-plus-demo talk, use the shorter 3½-minute demo in the [speaker notes](presentation/DEMO_SPEAKER_NOTES.md).
 
 ## Before the talk
 

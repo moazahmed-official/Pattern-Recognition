@@ -167,8 +167,8 @@ requirements.txt        Pinned dependencies
 - [Project structure](07_Documentation/PROJECT_STRUCTURE.md)
 - [Demo script](07_Documentation/DEMO.md)
 - [Real-sketch evaluation](07_Documentation/REAL_SKETCH_EVALUATION.md)
-- Presentation: [PowerPoint](07_Documentation/presentation/Smart_Sketch_Presentation.pptx) · [PDF](07_Documentation/presentation/Smart_Sketch_Presentation.pdf) · [Arabic speaker notes](07_Documentation/presentation/DEMO_SPEAKER_NOTES_AR.md)
-- Real-sketch test: [Arabic guide](07_Documentation/real_sketch_test/REAL_SKETCH_TEST_GUIDE_AR.md) · [tracker (Excel)](07_Documentation/real_sketch_test/Real_Sketch_Evaluation_Tracker.xlsx)
+- Presentation: [PowerPoint](07_Documentation/presentation/Smart_Sketch_Presentation.pptx) · [PDF](07_Documentation/presentation/Smart_Sketch_Presentation.pdf) · [speaker notes](07_Documentation/presentation/DEMO_SPEAKER_NOTES.md)
+- Real-sketch test: [guide](07_Documentation/real_sketch_test/REAL_SKETCH_TEST_GUIDE.md) · [tracker (Excel)](07_Documentation/real_sketch_test/Real_Sketch_Evaluation_Tracker.xlsx)
 
 ## Real-sketch evaluation (pending)
 
@@ -195,9 +195,21 @@ The repository includes an evaluator (`08_Detection/evaluate_real.py`); independ
 
 ## Team and acknowledgements
 
-**Team members / actual roles:** _To be completed from verified contributions._
+**Team members**
 
-**Supervisor / university / course:** _To be completed._
+1. Arzaq Ghoneim Mohamed Refai
+2. Jessica Atef Wahba Ibrahim
+3. July Ashraf Taalab
+4. Moaz Ahmed Mohamed Mohamed
+5. Mohamed Emad Fayez Abdelwahed
+6. Mohamed Abdelrahim Mahrous Mohamed
+
+- **Supervisor:** Dr. Mina Younan
+- **Assistant Supervisor:** Dr. Marco Edward
+- **Course:** Pattern Recognition
+- **Department:** Artificial Intelligence
+- **Faculty:** Faculty of Computers & Artificial Intelligence
+- **University:** Minia National University
 
 Work developed for learning and demonstration in the Pattern Recognition course. AI coding assistants were used during development; the submitted team should review, understand and be able to explain the code and results.
 
