@@ -92,6 +92,30 @@ def split_group(labels, group, scale):
     return [[c[0]+left, c[1]+top, c[2]+left, c[3]+top, c[4], [int(page_id[i]) for i in c[5]]] for c in major]
 
 
+def drop_marks(ink):
+    """Remove captions, watermarks and specks that lie away from every large drawing."""
+    reach = max(3, max(ink.shape) // 50)
+    grown = cv2.dilate(ink.astype(np.uint8), np.ones((reach, reach), np.uint8))
+    count, labels, stats, _ = cv2.connectedComponentsWithStats(grown, 8)
+    if count <= 2:
+        return ink
+    boxes = stats[1:, :4].astype(np.float64)  # x, y, width, height
+    # Measure the ink itself, not its dilated outline.
+    boxes[:, 0:2] += reach // 2
+    boxes[:, 2:] = np.maximum(1, boxes[:, 2:] - (reach - 1))
+    sizes = boxes[:, 2:].max(axis=1)
+    largest = sizes.max()
+    # A long caption is wide enough to look large; it must not protect itself.
+    large = boxes[(sizes >= .4 * largest) & (boxes[:, 2] <= 5 * boxes[:, 3])]
+    keep = np.zeros(count, bool)
+    for i, (x, y, w, h) in enumerate(boxes):
+        cx, cy = x + w / 2, y + h / 2
+        inside = any(a <= cx <= a + c and b <= cy <= b + d for a, b, c, d in large)
+        text_line = h < .12 * largest and w > 2.5 * h
+        keep[i + 1] = inside or not (sizes[i] < .15 * largest or text_line)
+    return ink & keep[labels]
+
+
 def groups(mask):
     mask = mask.astype(np.uint8).copy()
     h, w = mask.shape
@@ -179,7 +203,7 @@ def detect(source, crops=None):
     result = dict(status='no_object', image_size=[image.width, image.height], count=0,
                   counts_per_class={n: 0 for n in names}, score_type='decision_function', objects=[])
     if ink is None or not ink.any(): return result
-    labels, components = groups(ink)
+    labels, components = groups(drop_marks(ink))
     for x1, y1, x2, y2, area, ids in sorted(components, key=lambda c: (c[1], c[0], c[3], c[2])):
         selected = np.isin(labels[y1:y2, x1:x2], ids)
         crop = np.full((y2-y1+2, x2-x1+2), 255, np.uint8)

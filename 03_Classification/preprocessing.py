@@ -1,4 +1,5 @@
 """Normalize a single sketch to the training image and HOG representation."""
+import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageOps, UnidentifiedImageError
 from skimage.feature import hog
@@ -7,6 +8,23 @@ from skimage.feature import hog
 MIN_CONTRAST = 15
 HOG_PARAMS = dict(orientations=9, pixels_per_cell=(7, 7),
                   cells_per_block=(2, 2), block_norm="L2-Hys")
+
+
+def edge_bars(gray):
+    """Mask solid dark bands on a light page's edges (letterbox bars, table edges)."""
+    bars = np.zeros(gray.shape, bool)
+    paper = np.percentile(gray, 75)
+    if paper < 128:  # a dark page, not a light page with bars
+        return bars
+    dark = gray < paper - 60
+    for turns in range(4):
+        side, out = np.rot90(dark, turns), np.rot90(bars, turns)  # out is a view
+        solid = side.mean(axis=1) > .9
+        depth = 0 if solid.all() else int(np.argmin(solid))
+        # Thin lines may be part of a drawing; very deep bands are not a margin.
+        if max(3, len(solid) // 50) <= depth <= len(solid) // 4:
+            out[:depth + 2] = True  # +2 covers the blurred boundary
+    return bars
 
 
 class InvalidImageError(ValueError):
@@ -53,13 +71,28 @@ def foreground(source):
     if np.any(alpha < 1) and gray.max() - int(gray.min()) <= MIN_CONTRAST:
         black = np.uint8(np.rint(rgb * alpha[..., None]))
         gray = np.asarray(Image.fromarray(black).convert('L'))
-    border = np.concatenate((gray[0], gray[-1], gray[:, 0], gray[:, -1]))
+    bars = edge_bars(gray)
+    if bars.any():
+        gray = gray.copy()
+        gray[bars] = int(np.percentile(gray, 75))
+    inner = gray[np.ix_((~bars).any(axis=1), (~bars).any(axis=0))]
+    border = np.concatenate((inner[0], inner[-1], inner[:, 0], inner[:, -1]))
     background = int(np.median(border))
-    if background < 128:
+    # Invert only light-on-dark drawings. A dim photo of paper also has a dark
+    # border, but its marks are darker than the paper, not lighter.
+    levels = gray.astype(np.int16)
+    if background < 128 and (np.count_nonzero(levels > background + MIN_CONTRAST)
+                             >= np.count_nonzero(levels < background - MIN_CONTRAST)):
         gray = 255 - gray
         background = 255 - background
     ink = gray.astype(np.int16) < background - MIN_CONTRAST
-    return image, gray, background, ink
+    # On a coloured picture keep the dark outlines, not the crayon or paint fill.
+    value, low = rgba[..., :3].max(axis=2), rgba[..., :3].min(axis=2)
+    if np.mean((value.astype(np.int16) - low > 40) & (alpha > 0)) > .3:
+        outlines = ink & (value < 110) & ~bars
+        if outlines.mean() > .005:
+            ink = outlines
+    return image, gray, background, ink & ~bars
 
 
 def prepare_image(source, trace=None):
