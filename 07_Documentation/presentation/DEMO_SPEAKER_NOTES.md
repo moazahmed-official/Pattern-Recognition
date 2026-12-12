@@ -21,8 +21,8 @@ Open the dashboard pages once before presenting so the first load is done, and k
 5. **Classification and cross-validation (2:00–3:00):** the best model is RBF SVM + HOG with 87.00% test accuracy. Stratified 5-fold on training data only: 86.71% ± 0.51. Scaling is done inside each fold. The test set was used more than once during development, so its figures are indicative.
 6. **Probabilities (3:00–3:40):** the decision score only ranks the classes; it is not a percentage. We built a separate calibrated copy (sigmoid): accuracy 87.12%, ECE 0.0816. These are estimates, not guarantees. The original model is unchanged and is the default.
 7. **K-Means (3:40–4:20):** K = 4/4/12. A cluster is not a class, and the agreement is weak. An uploaded image gets its cluster from the saved model and appears on the PCA plot; PCA is for viewing only.
-8. **Detection (4:20–4:50):** ink → grouping of connected parts → box → HOG + RBF SVM for each part → count. There is no trained detector.
-9. **Detection evaluation (4:50–5:30):** exact total count: 91.8% for well-separated, 87.5% for close, 28.5% for overlapping. These are synthetic pages. **Evaluation on real drawings has not been done yet.**
+8. **Detection (4:20–4:50):** ink → grouping of connected parts → box → HOG + RBF SVM for each part → count. There is no trained detector. Solid dark edge bands are blanked first, and captions, watermarks and small marks away from the drawings are dropped before grouping. The trained models are unchanged.
+9. **Detection evaluation (4:50–5:30):** exact total count: 91.8% for well-separated, 87.5% for close, 28.5% for overlapping. These are synthetic pages, measured before the latest preprocessing and detection fixes (a re-check showed no material change). **There is no independent evaluation on real drawings.** A small check on 17 supplied images, used while developing the fixes, went from 7/16 to 9/16 correct single predictions (dogs 3/11 → 5/11) and from 7/15 to 13/15 correct one-object counts; say clearly that it guided the fixes and is not independent.
 
 ## 10. Live demo (5:30–9:00)
 
@@ -39,7 +39,7 @@ If there is time left, or someone asks: Feature Visualization, Batch Prediction 
 
 ## 11. Conclusion (9:00–9:50)
 
-HOG + RBF SVM is best, calibration added probabilities, clustering is weak, and overlap is the hardest case. Next steps: test real drawings, separate overlapping objects better, and reject unknown input.
+HOG + RBF SVM is best, calibration added probabilities, clustering is weak, and overlap is the hardest case. Next steps: independent tests on real drawings, separate overlapping objects better, reject unknown input, and (with approval and new data) retrain on real-style drawings. Still unsolved: cat/dog confusion, shaded dog sketches, touching drawings.
 
 ## Expected questions
 
@@ -49,5 +49,7 @@ HOG + RBF SVM is best, calibration added probabilities, clustering is weak, and 
 - **Why is the default not calibrated?** We kept the original model, and probabilities are available as an option.
 - **Why does 87% not mean correct counting?** Detection and classification are separate steps, and any wrong box affects the page count.
 - **What is the difference between classification and clustering?** The first learns from labels; the second does not.
-- **Was it tested on real drawings?** Not yet. We have a plan and an evaluation tool, and no results to report.
+- **Was it tested on real drawings?** Not independently. We have an evaluation tool and a plan. A small 17-image check, used while developing fixes, improved correct predictions from 7/16 to 9/16, but it is not independent evidence.
+- **Did you change the models?** No. The original trained models are unchanged; only preprocessing and detection were fixed. RBF SVM v2 and the unknown-object gate are not part of the project.
+- **Why do real pencil dogs still fail?** The models learned thin Quick, Draw! doodles at 28×28; cleaning the picture cannot create that style. Better results would need retraining on suitable labelled data, which has not been done.
 - **What if Random Forest is not on the machine?** Its file exceeds the GitHub limit; the comparison page shows its saved figures.

@@ -30,7 +30,7 @@ These pages are **synthetic** (composed from dataset drawings); say so. Open eac
 
 - 87% test accuracy on dataset-style drawings; dog is the weakest class (F1 0.70).
 - Synthetic detection: exact object count 91.8% clean, 28.5% overlapping.
-- Not validated on real photos or scans; no "unknown" class; SVM scores are not probabilities and calibrated ones are estimates; test split reused.
+- Not independently validated on real photos or scans (a small targeted check, used during development, went from 7/16 to 9/16 correct; cat/dog confusion, shaded dogs and touching drawings remain unsolved); no "unknown" class; SVM scores are not probabilities and calibrated ones are estimates; test split reused.
 
 ## Likely questions
 

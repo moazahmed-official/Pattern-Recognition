@@ -91,7 +91,22 @@ Accuracy 87.12%, log loss 0.6466, Brier score 0.2473, expected calibration error
 | Close / nearly touching | 95.8% | 97.9% | **87.5%** | 50.0% |
 | Overlap / touching boxes | 86.5% | 71.4% | **28.5%** | 15.0% |
 
-The scene generator combines source drawings; this is **not** a measurement on real pages. Detection and classification should be evaluated separately. Phase B.1 improved overlap counting, with a small cost on clean scenes.
+The scene generator combines source drawings; this is **not** a measurement on real pages. Detection and classification should be evaluated separately. Phase B.1 improved overlap counting, with a small cost on clean scenes. These benchmark figures were measured **before** the later preprocessing and detection fixes described below; a 100-scene development re-check showed no material change (exact count 89 / 83 / 21 → 90 / 82 / 21 for clean / close / overlap), and the table was not recomputed.
+
+### Targeted image check (development-time, not independent)
+
+Preprocessing and detection were improved after the dashboard gave poor results on pictures unlike Quick, Draw! (shaded pencil dogs, coloured crayon pictures, photographs with dark bars or frames, captions and watermarks). The **original trained models are unchanged and remain the only active models.** The fixes: solid dark edge bands are blanked before the background is estimated; a picture is inverted only when its marks are lighter than the background; on coloured pictures only dark outlines are kept; and multi-object detection drops captions, watermarks and small decorations that lie away from every large drawing.
+
+Measured on the same 17 internet-sourced images before and after (labels assigned by eye; images are third-party and not stored here):
+
+| Measure | Before | After |
+|---|---:|---:|
+| Correct Single predictions (16 images) | 7/16 | **9/16** |
+| of which dog | 3/11 | **5/11** |
+| One-drawing images counted as exactly one object (15 images) | 7/15 | **13/15** |
+| One composed two-drawing page with simulated uneven lighting and a table edge | 4 objects | **2 objects** |
+
+**These images guided the fixes, so this is not an independent test**; per-image results and limitations are in [REAL_SKETCH_EVALUATION.md](07_Documentation/REAL_SKETCH_EVALUATION.md). The Quick, Draw!-style benchmark above (87.00%, cross-validation, K-Means) is a separate, historical measurement of the original models and is not changed by these fixes.
 
 ### Unsupervised clustering (saved test metrics)
 
@@ -170,15 +185,17 @@ requirements.txt        Pinned dependencies
 - Presentation: [PowerPoint](07_Documentation/presentation/Smart_Sketch_Presentation.pptx) · [PDF](07_Documentation/presentation/Smart_Sketch_Presentation.pdf) · [speaker notes](07_Documentation/presentation/DEMO_SPEAKER_NOTES.md)
 - Real-sketch test: [guide](07_Documentation/real_sketch_test/REAL_SKETCH_TEST_GUIDE.md) · [tracker (Excel)](07_Documentation/real_sketch_test/Real_Sketch_Evaluation_Tracker.xlsx)
 
-## Real-sketch evaluation (pending)
+## Real-sketch evaluation (independent evaluation pending)
 
-The repository includes an evaluator (`08_Detection/evaluate_real.py`); independently hand-drawn pages have **not** yet been supplied or scored. Collect 10–20 pages, record ground-truth counts/classes and optionally annotate boxes, then follow [`07_Documentation/REAL_SKETCH_EVALUATION.md`](07_Documentation/REAL_SKETCH_EVALUATION.md). `labels.csv` has the columns `filename,expected`. Keep real results separate from synthetic results.
+The repository includes an evaluator (`08_Detection/evaluate_real.py`); independently hand-drawn pages have **not** yet been supplied or scored. Only the small development-time check described above exists. Collect 10–20 pages, record ground-truth counts/classes and optionally annotate boxes, then follow [`07_Documentation/REAL_SKETCH_EVALUATION.md`](07_Documentation/REAL_SKETCH_EVALUATION.md). `labels.csv` has the columns `filename,expected`. Keep real results separate from synthetic results.
 
 ## Known limitations
 
 - Overlapping/touching sketches often merge; disconnected parts of one sketch may be split. For the demo, **leave visible space between sketches**.
 - Any detected nonblank mark is forced into one of the eight known classes; no unknown-class rejection.
-- Real paper photos/scans, uneven lighting, pencil sketches and lined backgrounds have not been comprehensively evaluated.
+- Cat/dog confusion remains the main classification error. Detailed, shaded or side-view dog sketches are often labelled cat, house or tree: 6 of 11 dog images in the targeted check were still wrong.
+- Touching and overlapping drawings still merge. Some background marks (a sun, a patterned side panel, a small inset picture) can still be counted as objects. Objects outside the eight classes, such as a helicopter, are forced into one of them.
+- Real paper photos/scans, uneven lighting, pencil sketches and lined backgrounds have only had the small, non-independent check above; no independent real-image evaluation exists. Better results on such images would likely need retraining on suitable labelled data, which has **not** been done.
 - RBF/Linear SVM **decision scores are not probabilities**; the calibrated and native probabilities are estimates, not guarantees.
 - Some larger model artifacts are not included in Git. The app has no user authentication and was developed for a local academic demonstration.
 
@@ -187,7 +204,7 @@ The repository includes an evaluator (`08_Detection/evaluate_real.py`); independ
 - Saved final classifiers were refitted on **13,600** train+validation drawings; K-Means and its scalers were fitted on **11,200** train drawings.
 - The test split was reused during diagnostics; benchmark figures are **indicative** rather than a new independent estimate.
 - Source notebooks contain Colab/Google Drive paths and are not necessary for dashboard inference.
-- **51 automated tests** pass and the seven pages were checked in headless Chrome. Re-run the tests on your checkout:
+- **51 automated tests** pass and the seven pages were checked in headless Chrome (re-verified on the current commit after the preprocessing and detection fixes). Re-run the tests on your checkout:
 
 ```bash
 .venv/bin/python -m unittest discover -s tests -v

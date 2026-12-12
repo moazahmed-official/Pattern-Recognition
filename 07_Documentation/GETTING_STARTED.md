@@ -60,7 +60,7 @@ Only load a model file that you received from the team: loading a joblib file ca
 | Port 8501 is in use | Add `--server.port 8502`. |
 | "Random Forest unavailable" on Model Comparison | Expected in a fresh clone: the model is too large for Git. Add it from the separate delivery package (see above). The other pages open without it; choosing Random Forest for a prediction reports the missing file. |
 | "Required file is unavailable: …" | Restore the named file with Git, for example `git checkout -- <path>`. |
-| "No object detected" | The page has no visible ink, or the marks are too faint or tiny. Use dark ink on a plain light background. |
+| "No object detected" | The page has no visible ink, or the marks are too faint or tiny. Use dark ink on a plain light background. Solid dark bars at the image edge are ignored. |
 | "Unsupported colour mode" | Save the image as RGB (CMYK is not supported). |
 | Upload rejected | Use PNG, JPEG, BMP or WebP, at most 10 MB and 25 megapixels. |
 | Batch rejected | At most 50 files (20 in multi-object mode) and 100 MB in total. |

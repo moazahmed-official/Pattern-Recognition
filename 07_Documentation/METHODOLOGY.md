@@ -167,7 +167,7 @@ The classification inference pipeline extracts HOG features from an input image 
 
 The K-Means inference pipeline loads the corresponding scaler and clustering model, transforms the input features, and predicts cluster assignments.
 
-Uploaded images are prepared by `03_Classification/preprocessing.py` (ink mask, crop, centred 28×28 image) before HOG extraction. Training used the 28×28 dataset images, so uploads can differ from the training data.
+Uploaded images are prepared by `03_Classification/preprocessing.py` (ink mask, crop, centred 28×28 image) before HOG extraction. Before the ink mask is made, solid dark bands along the page edge (letterbox bars, table edges) are blanked so they do not define the background; a picture is inverted only when its marks are lighter than its background (a dim photo of paper is not inverted); and on a strongly coloured picture only the dark outlines are kept as ink, not the coloured fill. Training used the 28×28 dataset images, so uploads can differ from the training data. The saved models, feature dimensions and class mapping are unchanged.
 
 The SVM classifiers return one decision value per class. These rank the classes; they are not probabilities.
 
@@ -175,6 +175,6 @@ For cluster assignment of an upload, the same preparation is followed by Pixel, 
 
 ## 8. Multi-Object Detection
 
-Detection is classical image processing, not a trained detector: foreground ink is extracted, page-edge lines are removed, nearby connected strokes are grouped, a group is split again when it holds comparably sized separate clusters, and each group is classified by the same HOG + RBF SVM model.
+Detection is classical image processing, not a trained detector: foreground ink is extracted, page-edge lines are removed, captions, watermarks and small marks that lie away from every large drawing are dropped (multi-object only; Single mode keeps all marks), nearby connected strokes are grouped, a group is split again when it holds comparably sized separate clusters, and each group is classified by the same HOG + RBF SVM model.
 
-It is benchmarked on synthetic scenes composed from dataset drawings (400 scenes per set, seed 42). Hand-drawn pages are evaluated separately; see [REAL_SKETCH_EVALUATION.md](REAL_SKETCH_EVALUATION.md).
+It is benchmarked on synthetic scenes composed from dataset drawings (400 scenes per set, seed 42). Hand-drawn pages are evaluated separately; see [REAL_SKETCH_EVALUATION.md](REAL_SKETCH_EVALUATION.md), which also records a small targeted check on 17 supplied images (used while developing the preprocessing and detection fixes, so not independent).

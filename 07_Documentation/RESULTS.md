@@ -129,12 +129,16 @@ Even on clean scenes, only about half of the pages have every class count right,
 
 Reproduce with `python 08_Detection/evaluate.py --source test --set clean --output /tmp/clean` (also `close`, `overlap`).
 
+These figures were measured before the later preprocessing and detection fixes and were not recomputed. A 100-scene development re-check (exact total count, before → after) gave clean 89 → 90, close 83 → 82 and overlap 21 → 21, so no material change.
+
 ## 5. Hand-Drawn Pages
 
-Not evaluated yet: no independently drawn pages have been supplied. See [REAL_SKETCH_EVALUATION.md](REAL_SKETCH_EVALUATION.md).
+Not evaluated independently: no independently drawn pages have been supplied. See [REAL_SKETCH_EVALUATION.md](REAL_SKETCH_EVALUATION.md).
+
+**Targeted image check (development-time, not independent).** The original models are unchanged; preprocessing and detection were fixed after poor results on 17 supplied internet images. Single-image correct predictions: 7/16 before, 9/16 after (dogs 3/11 → 5/11). One-drawing images counted as one object: 7/15 → 13/15. One composed two-drawing page with simulated uneven lighting and a table edge: 4 objects → 2. The same images guided the fixes. Keep these figures separate from the benchmark above. Unresolved: cat/dog confusion, detailed or shaded dog sketches, touching and overlapping drawings, unsupported objects, some background false detections.
 
 ## 6. Implementation Status
 
 Implemented: dataset preparation, feature extraction, classification, K-Means clustering, saved-model inference, multi-object detection with bounding boxes, cross-validation, probability calibration, live cluster assignment and the Streamlit dashboard.
 
-Not done: validation on real photos or scans, an "unknown" class, deployment and authentication.
+Not done: independent validation on real photos or scans, an "unknown" class, retraining on real-style data, deployment and authentication.

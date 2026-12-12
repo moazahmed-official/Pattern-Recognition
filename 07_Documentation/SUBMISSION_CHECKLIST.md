@@ -30,7 +30,9 @@ No official course submission instructions were found in the project or its hand
 - [x] Phase F changes committed (`ffb510d`), including the calibrated model.
 - [x] Presentation, reorganised documentation and tracker fixes committed and pushed.
 - [x] Fresh clone of GitHub commit `775215c` verified on Linux with Python 3.12: requirements installed, 51/51 tests passed, seven pages checked in headless Chrome. Random Forest was absent, as expected. Windows and macOS were not tested.
-- [ ] Commit and push any later changes after reviewing them.
+- [x] Preprocessing and detection fixes committed and pushed (`171a2b6`): solid dark edge bands, light-on-dark inversion only, coloured-background outlines, caption and watermark removal in multi-object mode. The trained models are unchanged; RBF SVM v2 and the unknown-object gate are not part of the project.
+- [x] 51/51 tests pass on `171a2b6`.
+- [ ] Commit and push the documentation, report, presentation and manifest updates made after `171a2b6` (not yet committed).
 - [x] `.gitignore` excludes virtual environments, caches, secrets, logs and local sketch, result and demo folders.
 
 ## Run check
@@ -52,5 +54,5 @@ git archive --format=zip -o ../sketch_recognition.zip HEAD
 This holds tracked files only. It does not include the Random Forest model or its delivery ZIP; send those separately.
 
 ## Optional or still open
-- [ ] Real-sketch evaluation (`REAL_SKETCH_EVALUATION.md`). If not run, say it was not done.
+- [ ] Independent real-sketch evaluation (`REAL_SKETCH_EVALUATION.md`). If not run, say it was not done. A small 17-image targeted check exists (7/16 → 9/16 correct single predictions) but guided the fixes and is not independent.
 - [ ] Rehearse `DEMO.md` in the browser used for presenting.
