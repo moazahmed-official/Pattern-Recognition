@@ -32,7 +32,7 @@ No official course submission instructions were found in the project or its hand
 - [x] Fresh clone of GitHub commit `775215c` verified on Linux with Python 3.12: requirements installed, 51/51 tests passed, seven pages checked in headless Chrome. Random Forest was absent, as expected. Windows and macOS were not tested.
 - [x] Preprocessing and detection fixes committed and pushed (`171a2b6`): solid dark edge bands, light-on-dark inversion only, coloured-background outlines, caption and watermark removal in multi-object mode. The trained models are unchanged; RBF SVM v2 and the unknown-object gate are not part of the project.
 - [x] 51/51 tests pass on `171a2b6`.
-- [ ] Commit and push the documentation, report, presentation and manifest updates made after `171a2b6` (not yet committed).
+- [x] Documentation, reports and presentation synchronised with the fixes and pushed (`8111454`); the presentation was then redesigned as 10 slides and the speaker notes renumbered. The upload manifest is local only (not tracked).
 - [x] `.gitignore` excludes virtual environments, caches, secrets, logs and local sketch, result and demo folders.
 
 ## Run check
